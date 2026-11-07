@@ -36,7 +36,10 @@ export type DraftRsp = {
   schedule: string;
   values: ModValues;
   saved?: { by: string; at: string };
-  lastYear?: { title: string; permalink: string; hints: string[] } | { error: string };
+  /** Where to look up the new edition: the official site, ProCyclingStats, FirstCycling. */
+  lookup: { text: string; url?: string }[];
+  /** Last year's thread, what was special to it, and the values read from it (for the form). */
+  lastYear?: { title: string; permalink: string; hints: string[]; values?: ModValues } | { error: string };
 };
 
 export type ValuesReq = { race: string; values: ModValues };

@@ -1,0 +1,6 @@
+{
+  // The browser code: @devvit/web/client only resolves under the "browser" condition (esbuild uses it too).
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "customConditions": ["browser"] },
+  "include": ["src/client", "src/shared", "src/yaml.d.ts"]
+}

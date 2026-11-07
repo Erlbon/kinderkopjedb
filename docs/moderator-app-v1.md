@@ -40,6 +40,13 @@ women (there is no women's Il Lombardia). That is 9 threads a year.
 3. **Yearly values** (decision 1 below). A short form: route, length, profile,
    finish, start and finish time, coverage start, previews, and any extra links.
    The checks run as you type.
+   Since the first playtest (7 Nov) the form opens in Reddit's own form dialog,
+   because the post itself took no keyboard input. Empty fields that are mostly the same
+   every year (from, to, type, finish, where to watch) start with last year's
+   values; the length, the times and the previews show last year's value as a
+   hint only. The draft links the official site, PCS and FirstCycling for the
+   new edition: the app cannot read those sites itself without Reddit's domain
+   approval (2B, later).
 
 ## Decisions (7 Nov 2026)
 

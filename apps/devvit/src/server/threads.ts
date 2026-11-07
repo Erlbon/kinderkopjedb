@@ -4,7 +4,7 @@
 import { context, reddit, redis } from "@devvit/web/server";
 import { lastYearHints, type Learned } from "../../../../src/core/learn.ts";
 import { parseProfile, parseRegistry, parseSeason } from "../../../../src/core/load.ts";
-import { type ModValues, VALUE_FIELDS, scheduleHint, seasonWithValues, seasonYaml, valuesOf } from "../../../../src/core/mod-app.ts";
+import { type ModValues, VALUE_FIELDS, lookupLinks, scheduleHint, seasonWithValues, seasonYaml, valuesFromThread, valuesOf } from "../../../../src/core/mod-app.ts";
 import { renderSeason } from "../../../../src/core/render.ts";
 import { parseOldThread } from "../../../../src/core/thread-import.ts";
 import { type FoundPost, editionQueries, matchEdition } from "../../../../src/core/thread-match.ts";
@@ -20,7 +20,8 @@ const bundled = parseSeason(seasonYamlText, registry);
 const year = Number(bundled.season);
 
 const valuesKey = () => "values:" + year;
-const lastYearKey = (race: string) => "lastyear:" + year + ":" + race;
+// v2: the cached entry carries the values read from the thread
+const lastYearKey = (race: string) => "lastyear2:" + year + ":" + race;
 
 type Saved = { values: ModValues; by: string; at: string };
 
@@ -83,6 +84,7 @@ export async function routeDraft(race: string): Promise<DraftRsp | ErrorRsp> {
     warnings: t.warnings,
     schedule: scheduleHint(r),
     values: valuesOf(r),
+    lookup: lookupLinks(registry[race]!, year),
     ...(mine ? { saved: { by: mine.by, at: mine.at } } : {}),
     lastYear: await lastYear(race, r.date ?? ""),
   };
@@ -138,7 +140,7 @@ async function lastYear(race: string, date: string): Promise<DraftRsp["lastYear"
       const lasting: Learned = { links: (reg.links ?? []).map((l) => ({ ...l, years: [], kind: "stable" })), cells: [] };
       const label = (id: string) => reg.labels?.[id] ?? profile.infoRows.find((x) => x.id === id)?.label ?? id;
       const hints = (lastYearHints([parsed], lasting)?.rows ?? []).filter((h) => h.row !== "information" || h.links.length).map((h) => label(h.row) + ": " + (h.links.map((l) => l.text).join(" / ") || (h.md ?? "").slice(0, 160)));
-      out = { title: thread.post.title, permalink: "https://www.reddit.com" + thread.post.permalink, hints };
+      out = { title: thread.post.title, permalink: "https://www.reddit.com" + thread.post.permalink, hints, values: valuesFromThread(parsed) };
     }
   } catch (err) {
     return { error: "The search for last year's thread failed: " + (err instanceof Error ? err.message : String(err)) };

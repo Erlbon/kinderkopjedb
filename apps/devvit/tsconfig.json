@@ -1,5 +1,5 @@
 {
-  // One config for client, server and the shared core in ../../src/core (bundled by esbuild).
+  // The server and the shared core in ../../src/core (bundled by esbuild); the browser code is in tsconfig.client.json.
   "compilerOptions": {
     "target": "ES2023",
     "module": "ESNext",
@@ -12,5 +12,6 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/client"]
 }

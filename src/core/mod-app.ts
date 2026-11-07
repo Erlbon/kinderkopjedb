@@ -1,6 +1,7 @@
 import { stringify } from "yaml";
 import { zoneFor } from "./timezone";
-import type { InfoLink, InfoValue, Season, SeasonRace } from "./types";
+import type { ParsedThread } from "./thread-import";
+import type { InfoLink, InfoValue, RegistryRace, Season, SeasonRace } from "./types";
 
 /**
  * The yearly values of a one-day race as the moderator app's form holds them (all text, as typed): the route,
@@ -128,6 +129,73 @@ export function scheduleHint(r: SeasonRace, tz = "CET"): string {
   if (!m) return day + ", before the start";
   const minutes = Math.max(0, +m[1]! * 60 + +m[2]! - 120);
   return day + ", " + String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0") + " " + zoneFor(r.date, tz) + " (two hours before the start)";
+}
+
+const plain = (cell: string) => cell.replace(LINK, "$1").replace(/\*+/g, "").replace(/\s+/g, " ").trim();
+
+/** The values an old thread had: the first row of its route table, and its previews and where-to-watch rows. */
+export function valuesFromThread(p: ParsedThread): ModValues {
+  const v: ModValues = {};
+  p.tableHeader.forEach((h, i) => {
+    const cell = plain(p.tableRow[i] ?? "");
+    if (!cell) return;
+    const head = h.toLowerCase();
+    if (/>|route|from/.test(head)) {
+      const parts = cell.split(/\s*(?:>|→)\s*/);
+      const [from, to] = parts.length > 1 ? parts : cell.split(/\s+[-–]\s+/);
+      if (from) v.from = from;
+      if (to) v.to = to;
+    } else if (/length|distance/.test(head)) {
+      const km = Number.parseFloat(cell.replace(",", "."));
+      if (Number.isFinite(km)) v.length = String(km);
+    } else if (/type|profile/.test(head)) v.type = cell;
+    else if (/finish/.test(head)) v.finish = cell;
+    else if (/time/.test(head)) {
+      const times = cell.match(/\d{1,2}[:.]\d{2}/g) ?? [];
+      if (times[0]) v.start = times[0];
+      if (times[1]) v.end = times[1];
+    }
+  });
+  const previews = linesOf(p.rows.previews);
+  if (previews) v.previews = previews;
+  const watch = linesOf(p.rows.watch);
+  if (watch) v.watch = watch;
+  const coverage = linesOf(p.rows.coverage).match(/\d{1,2}[:.]\d{2}/)?.[0];
+  if (coverage) v.coverage = coverage;
+  return v;
+}
+
+/** Fields that are mostly the same every year: last year's value fills an empty field. The rest are only shown. */
+const CARRY_OVER = ["from", "to", "type", "finish", "watch"] as const;
+
+/**
+ * The form with last year's values: an empty field that is mostly the same every year gets last year's value
+ * (listed in `filled`, for the moderator to check); a field that changes every year (the length, the times, the
+ * previews) gets last year's value as a hint only.
+ */
+export function withLastYear(current: ModValues, last: ModValues | undefined): { values: ModValues; filled: (keyof ModValues)[]; hints: ModValues } {
+  const values = { ...current };
+  const filled: (keyof ModValues)[] = [];
+  const hints: ModValues = {};
+  if (!last) return { values, filled, hints };
+  for (const k of VALUE_FIELDS) {
+    const was = last[k]?.trim();
+    if (!was) continue;
+    if ((CARRY_OVER as readonly string[]).includes(k) && !current[k]?.trim()) {
+      values[k] = was;
+      filled.push(k);
+    } else if (!(CARRY_OVER as readonly string[]).includes(k)) hints[k] = was;
+  }
+  return { values, filled, hints };
+}
+
+/** Where to look up the new edition's route and times: the official site, ProCyclingStats and FirstCycling. */
+export function lookupLinks(reg: RegistryRace, year: number): InfoLink[] {
+  const out: InfoLink[] = [];
+  if (reg.officialSite) out.push({ text: "Official site", url: reg.officialSite });
+  if (reg.pcs) out.push({ text: "ProCyclingStats", url: "https://www.procyclingstats.com/race/" + reg.pcs + "/" + year });
+  if (reg.firstcycling !== undefined && String(reg.firstcycling).trim()) out.push({ text: "FirstCycling", url: "https://firstcycling.com/race.php?r=" + String(reg.firstcycling).trim() + "&y=" + year });
+  return out;
 }
 
 /** The season with the saved values laid over its races, by race id. */

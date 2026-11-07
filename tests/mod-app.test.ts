@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { checkValues, linkLines, parseProfile, parseRegistry, parseSeason, renderSeason, scheduleHint, seasonWithValues, seasonYaml, valuesOf, withValues } from "../src/core";
+import { checkValues, linkLines, lookupLinks, parseOldThread, valuesFromThread, withLastYear, parseProfile, parseRegistry, parseSeason, renderSeason, scheduleHint, seasonWithValues, seasonYaml, valuesOf, withValues } from "../src/core";
 
 const read = (p: string) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const profile = parseProfile(read("data/profiles/peloton.yaml"));
@@ -88,5 +88,33 @@ describe("the yearly values form", () => {
     expect(again.races).toHaveLength(9);
     expect(again.races.find((r) => r.race === "paris-roubaix-we")).toMatchObject({ from: "Denain", length: 148.5 });
     expect(parse(yaml).races[0]).toEqual({ race: "milano-sanremo-me", class: "1.UWT", date: "2027-03-20" });
+  });
+});
+
+describe("last year's values", () => {
+  const strade = valuesFromThread(parseOldThread(read("tests/fixtures/old-strade-2026-me.md")));
+
+  it("are read from the route table and the link rows of an old thread", () => {
+    expect(strade).toMatchObject({ from: "Siena", to: "Siena", length: "203", type: "punchy", finish: "uphill", start: "11:45", end: "16:43" });
+    expect(strade.previews).toContain("[Escape Collective](https://escapecollective.com/");
+    expect(strade.watch).toContain("HBO Max");
+  });
+
+  it("fill the empty fields that stay the same and only hint the ones that change", () => {
+    const { values, filled, hints } = withLastYear({ to: "Siena (Piazza del Campo)" }, strade);
+    expect(filled).toEqual(["from", "type", "finish", "watch"]);
+    expect(values).toMatchObject({ from: "Siena", to: "Siena (Piazza del Campo)", type: "punchy" });
+    expect(values.length).toBeUndefined();
+    expect(values.previews).toBeUndefined();
+    expect(hints).toMatchObject({ length: "203", start: "11:45", end: "16:43" });
+    expect(withLastYear({}, undefined)).toEqual({ values: {}, filled: [], hints: {} });
+  });
+
+  it("come with links to look up the new edition", () => {
+    expect(lookupLinks(registry["paris-roubaix-we"]!, 2027)).toEqual([
+      { text: "Official site", url: "https://www.paris-roubaix-femmes.fr/en/" },
+      { text: "ProCyclingStats", url: "https://www.procyclingstats.com/race/paris-roubaix-we/2027" },
+      { text: "FirstCycling", url: "https://firstcycling.com/race.php?r=13853&y=2027" },
+    ]);
   });
 });
