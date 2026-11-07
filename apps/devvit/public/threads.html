@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Race threads</title>
+    <link rel="modulepreload" href="threads.js">
+    <style>
+    :root { color-scheme: light dark; font: 14px/1.4 system-ui, sans-serif; --line: #8884; --warn: #b26b00; --ok: #2a7; --acc: #d93a00; }
+    body { margin: 0; padding: 12px; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    h1 { font-size: 16px; margin: 0 8px 0 0; }
+    button { font: inherit; padding: 5px 12px; border-radius: 16px; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+    button.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
+    .race { display: flex; justify-content: space-between; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .race:hover { background: #8881; }
+    .race small, .mut { opacity: 0.7; }
+    .pill { font-size: 12px; padding: 1px 8px; border-radius: 10px; white-space: nowrap; align-self: center; }
+    .needs { background: #f4b40033; color: var(--warn); }
+    .ready { background: #2a73; color: var(--ok); }
+    .past { background: var(--line); }
+    pre { border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 40vh; overflow: auto; margin: 4px 0 8px; }
+    .warn { color: var(--warn); }
+    .okline { color: var(--ok); }
+    .hint { border-left: 3px solid var(--line); padding-left: 8px; margin: 6px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; }
+    label { display: block; font-size: 12px; opacity: 0.8; margin-top: 6px; }
+    input, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 4px 6px; }
+    textarea { min-height: 4.5em; font-size: 13px; }
+    textarea.out { min-height: 14em; font: 12px monospace; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="heading">Race threads</h1>
+      <button id="back" type="button" hidden>‹ All races</button>
+      <span id="status" class="mut">Loading…</span>
+    </header>
+    <main id="view"></main>
+    <script src="threads.js" type="module"></script>
+  </body>
+</html>

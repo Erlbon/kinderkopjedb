@@ -1,3 +1,4 @@
+import type { ModValues } from "../../../../src/core/mod-app.ts";
 import type { Edition, EditionMatch, FoundPost } from "../../../../src/core/thread-match.ts";
 
 /** An edition as the finder lists it (from editions.json, written by scripts/thread-editions.mjs). */
@@ -19,11 +20,39 @@ export type SearchRsp = {
 export type PostsReq = { ids: string[] };
 export type PostsRsp = { posts: FoundPost[] };
 
+// ---- the race threads post (moderator app v1: the monuments) ----
+
+/** A race of the season in the list. needs = values still TBC, ready = complete, past = race day has gone. */
+export type RaceRow = { id: string; name: string; category: string; date: string; status: "needs" | "ready" | "past"; missing: number };
+
+export type SeasonRsp = { season: number; races: RaceRow[] };
+
+export type DraftReq = { race: string };
+export type DraftRsp = {
+  race: RaceRow;
+  title: string;
+  body: string;
+  warnings: string[];
+  schedule: string;
+  values: ModValues;
+  saved?: { by: string; at: string };
+  lastYear?: { title: string; permalink: string; hints: string[] } | { error: string };
+};
+
+export type ValuesReq = { race: string; values: ModValues };
+
+export type ExportRsp = { yaml: string };
+
 export const Endpoint = {
   Editions: "api/editions",
   Search: "api/search",
   Posts: "api/posts",
   OnMenuNewPost: "internal/on/menu/new-post",
+  Season: "api/threads/season",
+  Draft: "api/threads/draft",
+  Values: "api/threads/values",
+  Export: "api/threads/export",
+  OnMenuNewThreadsPost: "internal/on/menu/new-threads-post",
 } as const;
 export type Endpoint = (typeof Endpoint)[keyof typeof Endpoint];
 
@@ -32,4 +61,9 @@ export const EndpointMethod = {
   [Endpoint.Search]: "POST",
   [Endpoint.Posts]: "POST",
   [Endpoint.OnMenuNewPost]: "POST",
+  [Endpoint.Season]: "GET",
+  [Endpoint.Draft]: "POST",
+  [Endpoint.Values]: "POST",
+  [Endpoint.Export]: "GET",
+  [Endpoint.OnMenuNewThreadsPost]: "POST",
 } as const satisfies { [endpoint: string]: "GET" | "POST" };

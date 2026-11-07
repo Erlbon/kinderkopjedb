@@ -16,6 +16,8 @@ export interface RegistryRace {
   name: string;
   category: string; // ME, WE, ...
   titleTag?: string; // text for {tag} in titles; default = category, "" = none
+  /** Other names the subreddit's titles use for the race ("Tour of Flanders"): searched for last year's thread. */
+  searchNames?: string[];
   table?: string; // name of a table layout in the profile (tables.variants); the default layout otherwise
   labels?: Record<string, string>; // info-row labels this race uses ("previews": "Overall Previews")
   officialSite?: string;

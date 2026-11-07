@@ -13,15 +13,21 @@ import {
   type PostsRsp,
   type SearchReq,
   type SearchRsp,
+  type DraftReq,
+  type DraftRsp,
+  type ExportRsp,
+  type SeasonRsp,
+  type ValuesReq,
 } from "../shared/api.ts";
 import editionsJson from "../shared/editions.json";
+import { routeDraft, routeExport, routeMenuNewThreadsPost, routeSeason, routeValues } from "./threads.ts";
 
 const editions = editionsJson as EditionEntry[];
 
 /** Per query. A Grand Tour has 21+ race threads plus other posts that mention the race. */
 const SEARCH_LIMIT = 250;
 
-type AnyRsp = EditionsRsp | SearchRsp | PostsRsp | UiResponse | ErrorRsp;
+type AnyRsp = EditionsRsp | SearchRsp | PostsRsp | SeasonRsp | DraftRsp | ExportRsp | UiResponse | ErrorRsp;
 
 export async function onReq(reqMsg: IncomingMessage, rspMsg: ServerResponse): Promise<void> {
   try {
@@ -53,6 +59,23 @@ async function route(reqMsg: IncomingMessage, rspMsg: ServerResponse): Promise<v
         break;
       case Endpoint.OnMenuNewPost:
         rsp = await routeMenuNewPost();
+        break;
+      case Endpoint.Season:
+        rsp = await routeSeason();
+        break;
+      case Endpoint.Draft:
+        rsp = await routeDraft((await readJson<DraftReq>(reqMsg)).race);
+        break;
+      case Endpoint.Values: {
+        const req = await readJson<ValuesReq>(reqMsg);
+        rsp = await routeValues(req.race, req.values);
+        break;
+      }
+      case Endpoint.Export:
+        rsp = await routeExport();
+        break;
+      case Endpoint.OnMenuNewThreadsPost:
+        rsp = await routeMenuNewThreadsPost();
         break;
       default:
         endpoint satisfies never;

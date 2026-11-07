@@ -1,0 +1,33 @@
+# The 2027 season for the r/peloton moderator app (version 1: the monuments).
+# Dates and classes from the UCI calendar export (7 Nov 2026). The yearly values
+# (route, length, type, finish, times, coverage, previews ...) are filled in by the
+# moderators in the app, exported as YAML and copied in here: this file is the master.
+season: 2027
+races:
+  - race: milano-sanremo-me
+    class: 1.UWT
+    date: 2027-03-20
+  - race: milano-sanremo-we
+    class: 1.WWT
+    date: 2027-03-20
+  - race: ronde-van-vlaanderen-me
+    class: 1.UWT
+    date: 2027-04-04
+  - race: ronde-van-vlaanderen-we
+    class: 1.WWT
+    date: 2027-04-04
+  - race: paris-roubaix-we
+    class: 1.WWT
+    date: 2027-04-11
+  - race: paris-roubaix-me
+    class: 1.UWT
+    date: 2027-04-11
+  - race: liege-bastogne-liege-me
+    class: 1.UWT
+    date: 2027-04-25
+  - race: liege-bastogne-liege-we
+    class: 1.WWT
+    date: 2027-04-25
+  - race: il-lombardia-me
+    class: 1.UWT
+    date: 2027-10-09

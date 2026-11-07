@@ -5,12 +5,16 @@
     "entrypoints": {
       "default": {
         "entry": "finder.html"
+      },
+      "threads": {
+        "entry": "threads.html"
       }
     }
   },
   "server": {},
   "permissions": {
-    "reddit": true
+    "reddit": true,
+    "redis": true
   },
   "menu": {
     "items": [
@@ -20,6 +24,13 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/on/menu/new-post"
+      },
+      {
+        "label": "[KinderkopjeDB] Race threads",
+        "description": "Post the race threads page for moderators: drafts of the season's monument threads to copy into the scheduler.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/on/menu/new-threads-post"
       }
     ]
   },

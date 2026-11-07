@@ -55,6 +55,7 @@ tour-de-france-me:
 
 milano-sanremo-me:
   name: Milano-Sanremo
+  searchNames: [Milano-Sanremo, Milan-San Remo, Milan-Sanremo]
   category: ME
   titleTag: ""
   table: profile
@@ -68,6 +69,7 @@ milano-sanremo-me:
 
 ronde-van-vlaanderen-me:
   name: Ronde van Vlaanderen
+  searchNames: [Tour of Flanders]
   category: ME
   titleTag: ME
   officialSite: https://www.rondevanvlaanderen.be/en/race/men-elite/race-info
@@ -82,6 +84,7 @@ ronde-van-vlaanderen-me:
 
 paris-roubaix-me:
   name: Paris-Roubaix
+  searchNames: [Paris - Roubaix]
   category: ME
   titleTag: ""
   table: profile
@@ -97,6 +100,7 @@ paris-roubaix-me:
 
 liege-bastogne-liege-me:
   name: Liège-Bastogne-Liège
+  searchNames: [Liège, LBL, Liège - Bastogne - Liège]
   category: ME
   titleTag: ME
   table: profile
@@ -110,6 +114,7 @@ liege-bastogne-liege-me:
 
 il-lombardia-me:
   name: Il Lombardia
+  searchNames: [Lombardia, Giro di Lombardia]
   category: ME
   titleTag: ""
   labels: { tracker: Live Tracker }
@@ -125,6 +130,7 @@ il-lombardia-me:
 # Liège Femmes 2021; Milano-Sanremo Donne started in 2025; there is no women's Il Lombardia).
 milano-sanremo-we:
   name: Milano-Sanremo Donne
+  searchNames: [Milano-Sanremo, Milan-San Remo, Milano Sanremo Women]
   category: WE
   titleTag: ""
   table: profile
@@ -142,6 +148,7 @@ milano-sanremo-we:
 
 ronde-van-vlaanderen-we:
   name: Ronde van Vlaanderen
+  searchNames: [Tour of Flanders]
   category: WE
   titleTag: WE
   labels: { tracker: Tracker }
@@ -157,6 +164,7 @@ ronde-van-vlaanderen-we:
 
 paris-roubaix-we:
   name: Paris-Roubaix Femmes
+  searchNames: [Paris-Roubaix, Paris - Roubaix Femmes]
   category: WE
   titleTag: ""
   officialSite: https://www.paris-roubaix-femmes.fr/en/
@@ -168,6 +176,7 @@ paris-roubaix-we:
 
 liege-bastogne-liege-we:
   name: Liège-Bastogne-Liège Femmes
+  searchNames: [Liège-Bastogne-Liège, Liège, LBL]
   category: WE
   titleTag: ""
   officialSite: https://www.liege-bastogne-liege-femmes.be/en/
