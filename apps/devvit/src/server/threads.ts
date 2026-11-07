@@ -19,6 +19,9 @@ const registry = parseRegistry(registryYaml);
 const bundled = parseSeason(seasonYamlText, registry);
 const year = Number(bundled.season);
 
+/** Last year's threads are on r/peloton, also when the post is tried out on a playtest subreddit. */
+const THREADS_SUB = "peloton";
+
 const valuesKey = () => "values:" + year;
 // v2: the cached entry carries the values read from the thread
 const lastYearKey = (race: string) => "lastyear2:" + year + ":" + race;
@@ -129,7 +132,7 @@ async function lastYear(race: string, date: string): Promise<DraftRsp["lastYear"
   try {
     const posts: FoundPost[] = [];
     for (const query of editionQueries(edition)) {
-      const found = await reddit.searchPosts({ query, subredditName: context.subredditName, sort: "relevance", timeframe: "all", limit: 100, pageSize: 100 }).all();
+      const found = await reddit.searchPosts({ query, subredditName: THREADS_SUB, sort: "relevance", timeframe: "all", limit: 100, pageSize: 100 }).all();
       for (const p of found) posts.push({ id: p.id, title: p.title, createdAt: p.createdAt.toISOString(), permalink: p.permalink, author: p.authorName, body: p.body });
     }
     const thread = matchEdition(edition, posts).threads.find((x) => x.kind === "race");
