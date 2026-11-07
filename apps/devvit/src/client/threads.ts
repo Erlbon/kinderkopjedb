@@ -2,6 +2,7 @@
 // The app never posts: a moderator copies the title and body into Reddit's own scheduler.
 import { showForm } from "@devvit/web/client";
 import { type ModValues, checkValues, withLastYear } from "../../../../src/core/mod-app.ts";
+import { CLASS_GROUPS, type ListFilter, NO_FILTER, RACE_TYPES, STATUSES, chipCounts, groupRaces, readFilter } from "../../../../src/core/race-filter.ts";
 import { type DraftRsp, Endpoint, type ExportRsp, type RaceRow, type SeasonRsp } from "../shared/api.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -58,19 +59,97 @@ async function showList(): Promise<void> {
     statusEl.textContent = "";
     return;
   }
-  heading.textContent = "Monuments " + s.season;
-  statusEl.textContent = s.races.length + " races";
-  const list = s.races.map((r) =>
-    el(
-      "div",
-      { className: "race", onclick: () => void showDraft(r.id) },
-      el("div", {}, r.name, el("br"), el("small", { textContent: day(r.date) + " · " + who(r) + (r.status === "needs" ? " · " + r.missing + " to fill in" : "") })),
-      el("span", { className: "pill " + r.status, textContent: STATUS_TEXT[r.status] }),
+  heading.textContent = "Season " + s.season;
+  statusEl.textContent = "";
+  races = s.races;
+  drawList();
+}
+
+// The list's switch, search, chips and grouping (race-filter.ts), remembered per browser.
+const FILTER_KEY = "kdb-threads-filter";
+let races: RaceRow[] = [];
+let filter: ListFilter = (() => {
+  try {
+    return readFilter(localStorage.getItem(FILTER_KEY));
+  } catch {
+    return { ...NO_FILTER };
+  }
+})();
+let showPast = false;
+
+function setFilter(change: Partial<ListFilter>): void {
+  filter = { ...filter, ...change };
+  try {
+    localStorage.setItem(FILTER_KEY, JSON.stringify(filter));
+  } catch {
+    // no storage in this frame: the filter lasts until the post is closed
+  }
+  drawList();
+}
+
+function seg<T extends string>(options: [T, string][], value: T, set: (v: T) => void): HTMLElement {
+  return el("span", { className: "seg" }, ...options.map(([v, text]) => el("button", { type: "button", className: v === value ? "on" : "", textContent: text, onclick: () => set(v) })));
+}
+
+function chipRow<T extends string>(label: string, options: [T, string][], chosen: T[], counts: Record<string, number>, set: (v: T[]) => void): HTMLElement {
+  return el(
+    "div",
+    { className: "row tight" },
+    el("span", { className: "lbl", textContent: label }),
+    ...options.map(([v, text]) =>
+      el("button", { type: "button", className: "chip" + (chosen.includes(v) ? " on" : ""), onclick: () => set(chosen.includes(v) ? chosen.filter((x) => x !== v) : [...chosen, v]) }, text + " ", el("small", { textContent: String(counts[v] ?? 0) })),
     ),
   );
+}
+
+function raceRow(r: RaceRow): HTMLElement {
+  const bits = [day(r.date), r.class ?? "", filter.sex ? "" : who(r), r.status === "needs" ? r.missing + " to fill in" : ""].filter(Boolean);
+  return el(
+    "div",
+    { className: "race", onclick: () => void showDraft(r.id) },
+    el("div", {}, r.name, el("br"), el("small", { textContent: bits.join(" · ") })),
+    el("span", { className: "pill " + r.status, textContent: STATUS_TEXT[r.status] }),
+  );
+}
+
+function drawList(): void {
+  backBtn.hidden = true;
+  const counts = chipCounts(races, filter.sex);
+  const search = el("input", { type: "search", placeholder: "Search races…", value: filter.q });
+  search.oninput = () => {
+    setFilter({ q: search.value });
+    // the list is drawn anew: keep typing in the new box
+    const again = view.querySelector<HTMLInputElement>("input[type=search]");
+    again?.focus();
+    again?.setSelectionRange(search.value.length, search.value.length);
+  };
+  const { groups, past } = groupRaces(races, filter);
+  const shown = groups.reduce((n, g) => n + g.races.length, 0);
+  const clear = el("button", { type: "button", className: "link", textContent: "Clear filters", onclick: () => setFilter({ ...NO_FILTER, sex: filter.sex, groupBy: filter.groupBy }) });
+  const parts: Node[] = [
+    el("div", { className: "row tight" }, seg<ListFilter["sex"]>([["ME", "Men"], ["WE", "Women"], ["", "All"]], filter.sex, (sex) => setFilter({ sex })), search),
+    chipRow("Category", CLASS_GROUPS, filter.classes, counts, (classes) => setFilter({ classes })),
+    chipRow("Type", RACE_TYPES, filter.types, counts, (types) => setFilter({ types })),
+    chipRow("Status", STATUSES, filter.statuses as (typeof STATUSES)[number][0][], counts, (statuses) => setFilter({ statuses })),
+    el(
+      "div",
+      { className: "row tight" },
+      el("span", { className: "lbl", textContent: "Group by" }),
+      seg<ListFilter["groupBy"]>([["month", "Month"], ["class", "Category"], ["type", "Type"]], filter.groupBy, (groupBy) => setFilter({ groupBy })),
+      el("span", { className: "mut", textContent: shown + " races" }),
+      clear,
+    ),
+  ];
+  for (const g of groups) parts.push(el("div", { className: "group", textContent: g.name + " (" + g.races.length + ")" }), ...g.races.map(raceRow));
+  if (!shown) parts.push(el("p", { className: "mut", textContent: "No races match the filters." }));
+  if (past.length) {
+    parts.push(el("div", { className: "fold", textContent: (showPast ? "▾ " : "▸ ") + past.length + (past.length === 1 ? " past race" : " past races"), onclick: () => ((showPast = !showPast), drawList()) }));
+    if (showPast) parts.push(...past.map(raceRow));
+  }
   const exportBtn = el("button", { type: "button", textContent: "Export to KinderkopjeDB" });
   exportBtn.onclick = () => void showExport();
-  view.replaceChildren(...list, el("div", { className: "row" }, exportBtn, el("span", { className: "mut", textContent: "The season with everyone's values, as YAML for the season file in git." })));
+  parts.push(el("div", { className: "row" }, exportBtn, el("span", { className: "mut", textContent: "The season with everyone's values, as YAML for the season file in git." })));
+  view.replaceChildren(...parts);
 }
 
 async function showExport(): Promise<void> {

@@ -29,6 +29,18 @@
     textarea { min-height: 4.5em; font-size: 13px; }
     textarea.out { min-height: 14em; font: 12px monospace; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    .row.tight { margin: 4px 0; gap: 6px; }
+    .lbl { font-size: 11px; text-transform: uppercase; opacity: 0.6; width: 64px; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .seg button { border: 0; border-radius: 0; font-size: 12px; padding: 3px 10px; }
+    .seg button.on { background: var(--acc); color: #fff; }
+    .chip { font-size: 12px; padding: 2px 9px; border-radius: 12px; }
+    .chip.on { border-color: var(--acc); background: #d93a0022; color: var(--acc); }
+    .chip small { opacity: 0.7; }
+    input[type=search] { flex: 1; min-width: 120px; width: auto; }
+    button.link { border: 0; padding: 0; color: var(--acc); font-size: 12px; }
+    .group { font-size: 12px; font-weight: 600; opacity: 0.7; margin: 10px 0 2px; text-transform: uppercase; }
+    .fold { font-size: 12px; opacity: 0.7; padding: 6px 2px; cursor: pointer; }
     [hidden] { display: none !important; }
     </style>
   </head>

@@ -23,3 +23,4 @@ export * from "./countries";
 export * from "./xlsx";
 export * from "./uci-calendar";
 export * from "./mod-app";
+export * from "./race-filter";

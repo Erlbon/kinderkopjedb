@@ -23,7 +23,7 @@ export type PostsRsp = { posts: FoundPost[] };
 // ---- the race threads post (moderator app v1: the monuments) ----
 
 /** A race of the season in the list. needs = values still TBC, ready = complete, past = race day has gone. */
-export type RaceRow = { id: string; name: string; category: string; date: string; status: "needs" | "ready" | "past"; missing: number };
+export type RaceRow = { id: string; name: string; category: string; date: string; class?: string; status: "needs" | "ready" | "past"; missing: number };
 
 export type SeasonRsp = { season: number; races: RaceRow[] };
 

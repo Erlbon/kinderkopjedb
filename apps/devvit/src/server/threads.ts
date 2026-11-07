@@ -60,7 +60,7 @@ function row(id: string, s: Season, threads: Thread[]): RaceRow {
   const t = threads.find((x) => x.id === id)!;
   const missing = t.warnings.length;
   const past = (r.date ?? "") < new Date().toISOString().slice(0, 10);
-  return { id, name: r.name ?? reg.name, category: r.category ?? reg.category, date: r.date ?? "", status: past ? "past" : missing ? "needs" : "ready", missing };
+  return { id, name: r.name ?? reg.name, category: r.category ?? reg.category, date: r.date ?? "", ...(r.class ? { class: r.class } : {}), status: past ? "past" : missing ? "needs" : "ready", missing };
 }
 
 export async function routeSeason(): Promise<SeasonRsp | ErrorRsp> {
