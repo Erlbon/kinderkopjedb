@@ -101,3 +101,24 @@ describe("learning from two or more years", () => {
     expect(learnFromYears([tour(2025, 1), tour(2025, 2)].map(parseOldThread))).toEqual({ links: [], cells: [] });
   });
 });
+
+describe("the title tag, from two or more years", () => {
+  const title = (t: string) => {
+    const p = parseOldThread(t);
+    p.year = Number(/\d{4}/.exec(t)![0]);
+    return p;
+  };
+  it("the newest title decides: a tag, or none", () => {
+    // Paris-Roubaix Femmes: "Women" in 2022, nothing after the name since 2024
+    const roubaix = [title("[Race Thread] 2023 Paris-Roubaix WE (1.WWT)"), title("[Race Thread] 2026 Paris-Roubaix Femmes (1.WWT)")];
+    const entry: RegistryRace = { name: "Paris-Roubaix Femmes", category: "WE", titleTag: "WE" };
+    expect(applyLearned(entry, learnFromYears(roubaix))).toContain("title tag: none (as in the newest title)");
+    expect(entry.titleTag).toBe("");
+    // Flanders: "WE" in 2026
+    const flanders = [title("[Race Thread] 2025 Ronde van Vlaanderen (1.WWT)"), title("[Race Thread] 2026 Ronde van Vlaanderen WE (1.WWT)")];
+    expect(learnFromYears(flanders).titleTag).toBe("WE");
+  });
+  it("one year alone decides nothing", () => {
+    expect(learnFromYears([title("[Race Thread] 2026 Paris-Roubaix Femmes (1.WWT)")]).titleTag).toBeUndefined();
+  });
+});

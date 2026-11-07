@@ -56,6 +56,7 @@ tour-de-france-me:
 milano-sanremo-me:
   name: Milano-Sanremo
   category: ME
+  titleTag: ""
   table: profile
   officialSite: https://www.milanosanremo.it/en/
   pcs: milano-sanremo
@@ -82,6 +83,7 @@ ronde-van-vlaanderen-me:
 paris-roubaix-me:
   name: Paris-Roubaix
   category: ME
+  titleTag: ""
   table: profile
   officialSite: https://www.paris-roubaix.fr/en
   pcs: paris-roubaix
@@ -109,6 +111,7 @@ liege-bastogne-liege-me:
 il-lombardia-me:
   name: Il Lombardia
   category: ME
+  titleTag: ""
   labels: { tracker: Live Tracker }
   officialSite: https://www.ilombardia.it/en/
   firstcycling: 24
@@ -117,3 +120,60 @@ il-lombardia-me:
     - { text: Facebook, url: "https://www.facebook.com/il.lombardia/" }
     - { text: Twitter, url: "https://x.com/Il_Lombardia" }
     - { text: Youtube, url: "https://www.youtube.com/channel/UCe10BxbsFg9Kbmkg-ean_Dg" }
+
+# The women's monuments, learned from the r/peloton threads 2021-2026 (no thread found for
+# Liège Femmes 2021; Milano-Sanremo Donne started in 2025; there is no women's Il Lombardia).
+milano-sanremo-we:
+  name: Milano-Sanremo Donne
+  category: WE
+  titleTag: ""
+  table: profile
+  officialSite: https://www.milanosanremo.it/en/
+  pcs: milano-sanremo-women
+  firstcycling: 12235
+  social:
+    - { text: Instagram, url: "https://www.instagram.com/milanosanremo_/" }
+    - { text: Facebook, url: "https://www.facebook.com/misanremo/" }
+  links:
+    - { row: watch, text: Eurosport, url: "https://www.eurosport.com/eurosport/live-streaming/" }
+    - { row: watch, text: Discovery+, url: "https://www.discoveryplus.com/gb/sports?genre=cycling" }
+    - { row: watch, text: RAI, url: "https://www.raiplay.it/dirette/" }
+    - { row: watch, text: SBS, url: "https://www.sbs.com.au/ondemand/cycling" }
+
+ronde-van-vlaanderen-we:
+  name: Ronde van Vlaanderen
+  category: WE
+  titleTag: WE
+  labels: { tracker: Tracker }
+  officialSite: https://www.rondevanvlaanderen.be/en/race/elite-women/race-info
+  pcs: ronde-van-vlaanderen-we
+  firstcycling: 9049
+  social:
+    - { text: Instagram, url: "https://www.instagram.com/rondevanvlaanderen/" }
+    - { text: Facebook, url: "https://www.facebook.com/rondevanvlaanderen" }
+    - { text: Twitter, url: "https://twitter.com/RondeVlaanderen" }
+  links:
+    - { row: watch, text: Official Broadcasters, url: "https://www.rondevanvlaanderen.be/en/race/elite-women/race-info?tab=broadcasters-36" }
+
+paris-roubaix-we:
+  name: Paris-Roubaix Femmes
+  category: WE
+  titleTag: ""
+  officialSite: https://www.paris-roubaix-femmes.fr/en/
+  pcs: paris-roubaix-we
+  firstcycling: 13853
+  social:
+    - { text: Instagram, url: "https://www.instagram.com/parisroubaix_femmes/" }
+    - { text: Twitter, url: "https://x.com/RoubaixFemmes" }
+
+liege-bastogne-liege-we:
+  name: Liège-Bastogne-Liège Femmes
+  category: WE
+  titleTag: ""
+  officialSite: https://www.liege-bastogne-liege-femmes.be/en/
+  pcs: liege-bastogne-liege-femmes
+  firstcycling: 9052
+  social:
+    - { text: Instagram, url: "https://www.instagram.com/classiquesardennes/" }
+    - { text: Facebook, url: "https://www.facebook.com/liegebastogneliege" }
+    - { text: Twitter, url: "https://twitter.com/liegebastognel" }

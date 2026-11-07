@@ -209,8 +209,8 @@ describe("iCal draft", () => {
     expect(s.races[0]).toMatchObject({ race: "strade-bianche-me", class: "1.UWT", date: "2026-03-07" });
     const paris = s.races.find((r) => r.name === "Paris-Nice")!;
     expect(paris.stages).toHaveLength(7);
-    const msr = s.races.find((r) => r.category === "WE")!;
-    expect(msr.race).toBe("milano-sanremo-donne-we");
+    // the women's Sanremo is in the registry since the women's monuments were learned (2026-11-07)
+    expect(s.races.find((r) => r.date === "2026-03-21" && r.class === "1.WWT")).toMatchObject({ race: "milano-sanremo-we" });
   });
   it("a drafted season survives YAML and validates", () => {
     const s = draftSeason(parseIcs(ics), { year: 2026, registry });

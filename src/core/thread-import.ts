@@ -224,7 +224,8 @@ export function toRegistryEntry(p: ParsedThread, existing?: RegistryRace, profil
   const name = p.name ?? existing?.name ?? "";
   const category = p.category ?? existing?.category ?? "ME";
   const entry: RegistryRace = { ...(existing ?? {}), name, category };
-  // Only a tag actually present in the old title is recorded; older titles often had none.
+  // Only a tag actually present in the old title is recorded; older titles often had none. (Learning from two or more
+  // years lets the newest title decide: see learnFromYears.)
   if (p.tag) entry.titleTag = category;
   const yearOnly: Record<string, InfoValue> = {};
 

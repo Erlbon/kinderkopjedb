@@ -12,6 +12,8 @@ import { InfoLink, RegistryRace } from "./types";
 export interface Learned {
   links: { row: string; text: string; url: string; years: number[]; kind: "stable" | "pattern" }[];
   cells: { field: "stage" | "route" | "type" | "finish"; url: string; years: number[] }[];
+  /** The newest title's tag: the category ("WE"), or "" when the newest title has none ("2026 Paris-Roubaix Femmes (1.WWT)"). */
+  titleTag?: string;
 }
 
 const LINK = /\[([^\]]*)\]\(([^)\s]+)\)/g;
@@ -87,6 +89,9 @@ export function learnFromYears(threads: ParsedThread[]): Learned {
   // Only links still in use in the newest year count: an old Twitter account in 2021-2022 is not lasting.
   const newest = Math.max(...threads.map((t) => t.year ?? 0));
   const out: Learned = { links: [], cells: [] };
+  // with two or more years the newest title says how the race is titled now, with or without a tag
+  const newestRace = threads.find((t) => t.year === newest && t.kind !== "unknown");
+  if (newestRace && new Set(threads.map((t) => t.year)).size >= 2) out.titleTag = newestRace.tag ? (newestRace.category ?? "ME") : "";
   for (const g of groups.values()) {
     if (g.years.size < 2 || !g.years.has(newest)) continue;
     const kind = g.raws.size === 1 ? "stable" : "pattern";
@@ -161,6 +166,10 @@ export function applyLearned(entry: RegistryRace, learned: Learned): string[] {
     if (entry.cells?.[c.field]) continue;
     entry.cells = { ...(entry.cells ?? {}), [c.field]: c.url };
     said.push("stage table " + c.field + ": " + c.url + " (seen in " + c.years.join(", ") + ")");
+  }
+  if (learned.titleTag !== undefined && learned.titleTag !== entry.titleTag) {
+    entry.titleTag = learned.titleTag;
+    said.push("title tag: " + (learned.titleTag ? learned.titleTag : "none") + " (as in the newest title)");
   }
   return said;
 }
