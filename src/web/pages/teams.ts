@@ -13,6 +13,7 @@ import {
   hasLevels,
   monthlyMarkdown,
   monthlyOverview,
+  namesInOtherSeasons,
   onlyWorldAndPro,
   parseLineage,
   parseOpenSeasons,
@@ -21,7 +22,6 @@ import {
   seasonTable,
   seasonTableMarkdown,
   setLevels,
-  teamsWithOtherNames,
   wikidataTeamList,
   withoutSeasons,
 } from "../../core";
@@ -146,7 +146,7 @@ export function initTeams(store: Store): void {
             ptList = wikidataTeamList(wikidata, "PT", y);
             fromWikidata.push("ProTeams from Wikidata (Wikipedia: " + ptWhy + ")");
           }
-          const { levels, unmatched } = seasonLevels(wtList, ptList, teamsWithOtherNames(cube(), snap));
+          const { levels, unmatched } = seasonLevels(wtList, ptList, snap.teams, namesInOtherSeasons(cube(), snap));
           setLevels(cube(), y, levels);
           const lost = unmatched.map((t) => t.name ?? t.code);
           lines.push(
