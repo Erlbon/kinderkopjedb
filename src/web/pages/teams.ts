@@ -10,16 +10,17 @@ import {
   fetchSection,
   fetchSectionList,
   hasLevels,
-  matchListed,
   monthlyMarkdown,
   monthlyOverview,
   onlyWorldAndPro,
   parseLineage,
   parseOpenSeasons,
   parseTeamList,
+  seasonLevels,
   seasonTable,
   seasonTableMarkdown,
   setLevels,
+  teamsWithOtherNames,
   withoutSeasons,
 } from "../../core";
 import { importCaptureFiles } from "../capture-import";
@@ -117,17 +118,20 @@ export function initTeams(store: Store): void {
       const wtSections = await fetchSectionList("UCI WorldTeam");
       for (const y of years) {
         await sleep(1200); // one request at a time, with a pause: Wikipedia limits bursts
-        const snap = cube().teamSnapshots.filter((s) => s.season === y).sort((a, b) => b.date.localeCompare(a.date))[0]!;
-        const wtIdx = wtSections.find((s) => s.line === String(y))?.index;
         msg.textContent = "Fetching " + y + " ...";
-        const wtList = wtIdx ? parseTeamList(await fetchSection("UCI WorldTeam", wtIdx)) : [];
-        await sleep(1200);
-        const ptList = parseTeamList(await fetchSection("List of " + y + " UCI ProTeams and Continental teams", "1"));
-        const wt = matchListed(wtList, snap.teams);
-        const pt = matchListed(ptList, snap.teams);
-        setLevels(cube(), y, { WT: wt.ids, PT: pt.ids });
-        const lost = [...wt.unmatched, ...pt.unmatched].map((t) => t.name ?? t.code);
-        lines.push(y + ": " + wt.ids.length + " of " + wtList.length + " WorldTeams, " + pt.ids.length + " of " + ptList.length + " ProTeams found in the captured ranking" + (lost.length ? " (not found: " + lost.join(", ") + ")" : ""));
+        try {
+          const snap = cube().teamSnapshots.filter((s) => s.season === y).sort((a, b) => b.date.localeCompare(a.date))[0]!;
+          const wtIdx = wtSections.find((s) => s.line === String(y))?.index;
+          const wtList = wtIdx ? parseTeamList(await fetchSection("UCI WorldTeam", wtIdx)) : [];
+          await sleep(1200);
+          const ptList = parseTeamList(await fetchSection("List of " + y + " UCI ProTeams and Continental teams", "1"));
+          const { levels, unmatched } = seasonLevels(wtList, ptList, teamsWithOtherNames(cube(), snap));
+          setLevels(cube(), y, levels);
+          const lost = unmatched.map((t) => t.name ?? t.code);
+          lines.push(y + ": " + levels.WT.length + " of " + wtList.length + " WorldTeams, " + levels.PT.length + " of " + ptList.length + " ProTeams found in the captured ranking" + (lost.length ? " (not found: " + lost.join(", ") + ")" : ""));
+        } catch (e) {
+          lines.push(y + ": no levels loaded (" + (e instanceof Error ? e.message : String(e)) + ")");
+        }
       }
     } catch (e) {
       lines.push("Stopped: " + (e instanceof Error ? e.message : String(e)) + ". What was fetched so far is kept; try again later for the rest.");

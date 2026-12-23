@@ -1,0 +1,24 @@
+<!-- Section 2024 of https://en.wikipedia.org/wiki/UCI_WorldTeam (CC BY-SA 4.0), used as a parser test fixture. -->
+===2024===
+The 18 WorldTeams in 2024 are:
+
+{{div col|colwidth=20em|style=margin-right:20%;}}
+* {{UCI team code|ADC|2024}}
+* {{UCI team code|ARK men|2024}}
+* {{UCI team code|AST|2024}}
+* {{UCI team code|BOH|2024}}
+* {{UCI team code|COF men|2024}}
+* {{UCI team code|DAT|2024}}
+* {{UCI team code|EFE|2024}}
+* {{UCI team code|GFC|2024}}
+* {{UCI team code|IGD|2024}}
+* {{UCI team code|IWA|2024}}
+* {{UCI team code|LTK men|2024}}
+* {{UCI team code|MOV men|2024}}
+* {{UCI team code|SOQ|2024}}
+* {{UCI team code|TBV|2024}}
+* {{UCI team code|DFP men|2024}}
+* {{UCI team code|JAY men|2024}}
+* {{UCI team code|TVL men|2024}}
+* {{UCI team code|UAD men|2024}}
+{{div col end}}
