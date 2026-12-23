@@ -1,4 +1,5 @@
 import { Stage } from "./types";
+import { WikidataTeamStatus, parseWikidataTeams } from "./team-levels";
 
 /**
  * Wikipedia stage-table reader. Edition pages of stage races (for example
@@ -174,6 +175,22 @@ export async function fetchSection(title: string, index: string, f: typeof fetch
   const j = (await r.json()) as { parse?: { wikitext?: string }; error?: { info?: string } };
   if (!j.parse?.wikitext) throw new Error(title + ": " + (j.error?.info ?? "section " + index + " not found"));
   return j.parse.wikitext;
+}
+
+// Every team's status (P31) as UCI ProTeam (Q78464255, 2020 on) or WorldTeam (Q6154783) with its years, and its UCI team codes (P1998) with years.
+// Searching Wikidata for "UCI ProTeam" finds Q20638319 first, which is the old name of the WorldTeam (2005 to 2014).
+const TEAM_QUERY =
+  'SELECT ?team ?level ?start ?end ?code ?cstart ?cend WHERE { VALUES (?cls ?level) { (wd:Q78464255 "PT") (wd:Q6154783 "WT") } ' +
+  "?team p:P31 ?st . ?st ps:P31 ?cls . OPTIONAL { ?st pq:P580 ?start } OPTIONAL { ?st pq:P582 ?end } " +
+  "?team p:P1998 ?cs . ?cs ps:P1998 ?code . OPTIONAL { ?cs pq:P580 ?cstart } OPTIONAL { ?cs pq:P582 ?cend } }";
+
+/** One request to the Wikidata query service (no custom headers, so the browser sends no preflight). */
+export async function fetchWikidataTeams(f: typeof fetch = fetch): Promise<WikidataTeamStatus[]> {
+  const r = await f("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(TEAM_QUERY));
+  if (!r.ok) throw new Error("Wikidata answered " + r.status);
+  const j = (await r.json()) as { results?: { bindings?: Parameters<typeof parseWikidataTeams>[0] } };
+  if (!j.results?.bindings) throw new Error("Wikidata gave no team list");
+  return parseWikidataTeams(j.results.bindings);
 }
 
 /** Look a race up on Wikidata: official website (P856) and the English Wikipedia page. */

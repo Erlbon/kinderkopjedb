@@ -9,6 +9,7 @@ import {
   emptyCube,
   fetchSection,
   fetchSectionList,
+  fetchWikidataTeams,
   hasLevels,
   monthlyMarkdown,
   monthlyOverview,
@@ -21,8 +22,10 @@ import {
   seasonTableMarkdown,
   setLevels,
   teamsWithOtherNames,
+  wikidataTeamList,
   withoutSeasons,
 } from "../../core";
+import type { ListedTeam, WikidataTeamStatus } from "../../core";
 import { importCaptureFiles } from "../capture-import";
 import { $, NL, copy, el } from "../dom";
 import type { Store } from "../store";
@@ -113,6 +116,7 @@ export function initTeams(store: Store): void {
       return;
     }
     const lines: string[] = [];
+    let wikidata: WikidataTeamStatus[] | undefined;
     try {
       msg.textContent = "Fetching the WorldTeam list structure from Wikipedia ...";
       const wtSections = await fetchSectionList("UCI WorldTeam");
@@ -122,13 +126,34 @@ export function initTeams(store: Store): void {
         try {
           const snap = cube().teamSnapshots.filter((s) => s.season === y).sort((a, b) => b.date.localeCompare(a.date))[0]!;
           const wtIdx = wtSections.find((s) => s.line === String(y))?.index;
-          const wtList = wtIdx ? parseTeamList(await fetchSection("UCI WorldTeam", wtIdx)) : [];
+          let wtList = wtIdx ? parseTeamList(await fetchSection("UCI WorldTeam", wtIdx)) : [];
           await sleep(1200);
-          const ptList = parseTeamList(await fetchSection("List of " + y + " UCI ProTeams and Continental teams", "1"));
+          let ptList: ListedTeam[] = [];
+          let ptWhy = "its list could not be read";
+          try {
+            ptList = parseTeamList(await fetchSection("List of " + y + " UCI ProTeams and Continental teams", "1"));
+          } catch (e) {
+            ptWhy = e instanceof Error ? e.message : String(e); // no such page for 2023 and 2024: Wikidata fills the gap below, and the reason is shown
+          }
+          const fromWikidata: string[] = [];
+          if (!wtList.length) {
+            wikidata ??= await fetchWikidataTeams();
+            wtList = wikidataTeamList(wikidata, "WT", y);
+            fromWikidata.push("WorldTeams from Wikidata (" + (wtIdx ? "Wikipedia's list could not be read" : "Wikipedia has no section for the year") + ")");
+          }
+          if (!ptList.length) {
+            wikidata ??= await fetchWikidataTeams();
+            ptList = wikidataTeamList(wikidata, "PT", y);
+            fromWikidata.push("ProTeams from Wikidata (Wikipedia: " + ptWhy + ")");
+          }
           const { levels, unmatched } = seasonLevels(wtList, ptList, teamsWithOtherNames(cube(), snap));
           setLevels(cube(), y, levels);
           const lost = unmatched.map((t) => t.name ?? t.code);
-          lines.push(y + ": " + levels.WT.length + " of " + wtList.length + " WorldTeams, " + levels.PT.length + " of " + ptList.length + " ProTeams found in the captured ranking" + (lost.length ? " (not found: " + lost.join(", ") + ")" : ""));
+          lines.push(
+            y + ": " + levels.WT.length + " of " + wtList.length + " WorldTeams, " + levels.PT.length + " of " + ptList.length + " ProTeams found in the captured ranking" +
+              (fromWikidata.length ? " - " + fromWikidata.join("; ") : "") +
+              (lost.length ? " (not found: " + lost.join(", ") + ")" : ""),
+          );
         } catch (e) {
           lines.push(y + ": no levels loaded (" + (e instanceof Error ? e.message : String(e)) + ")");
         }

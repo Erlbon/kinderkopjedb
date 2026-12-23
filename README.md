@@ -101,9 +101,11 @@ them out unless you tick "Include unfinished seasons". Remove the year from that
 ### WorldTeams and ProTeams
 
 The main interest is the WorldTeams (WT) and ProTeams (PT); lower-level teams matter when they beat them.
-"Look up team levels (Wikipedia)" fetches, for each captured season, the WorldTeam list (the "UCI WorldTeam"
+"Look up team levels (Wikipedia, Wikidata)" fetches, for each captured season, the WorldTeam list (the "UCI WorldTeam"
 article) and the ProTeam list ("List of <year> UCI ProTeams and Continental teams"), one request at a time with
-a pause, and matches them to the captured teams by UCI code and then by name. Anything not found is shown;
+a pause, and matches them to the captured teams by UCI code and then by name. Where Wikipedia has no list (there is
+no ProTeam page for 2023 and 2024), the team statuses on Wikidata fill the gap, by UCI code only, because Wikidata's
+team names are today's. Anything not found is shown;
 a team outside the captured part of a ranking (only the pages you captured) cannot be matched. Levels are
 saved in the cube. With "Only WorldTeams and ProTeams" ticked the tables show just those teams, and a table
 lists every WT/PT team that a lower-level team finished above. Wikipedia is a secondary source: check the
