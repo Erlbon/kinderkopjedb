@@ -3,8 +3,9 @@ import { Cube, TeamPoint, TeamSnapshot, markdownCell } from "./cube";
 /**
  * Team levels (WorldTeam = WT, ProTeam = PT; every other team is "other", mostly Continental).
  * The lists come from Wikipedia: the WorldTeams of each season in the "UCI WorldTeam" article, and
- * "List of <year> UCI ProTeams and Continental teams". Wikipedia is a secondary source: unmatched
- * teams are shown for a person to check, never guessed.
+ * "List of <year> UCI ProTeams and Continental teams". Where Wikipedia has no list for a season (there is
+ * no ProTeam page for 2023 and 2024), Wikidata's team statuses are used instead. Both are secondary
+ * sources: unmatched teams are shown for a person to check, never guessed.
  */
 
 export type Level = "WT" | "PT";
@@ -56,6 +57,48 @@ export function parseTeamList(wikitext: string): ListedTeam[] {
     out.push({ code: codeLine.replace(/^\|\s*/, "").trim(), name: name || undefined });
   }
   return out;
+}
+
+/** One status statement of a team on Wikidata, with a code the team carried; years are inclusive, a missing year is open. */
+export interface WikidataTeamStatus {
+  level: Level;
+  team: string;
+  code: string;
+  from?: number;
+  to?: number;
+  codeFrom?: number;
+  codeTo?: number;
+}
+
+type SparqlRow = Record<string, { value: string } | undefined>;
+
+/** The rows of the Wikidata team query (see fetchWikidataTeams). Dates are read as years: Wikidata gives most of them to the year only. */
+export function parseWikidataTeams(rows: SparqlRow[]): WikidataTeamStatus[] {
+  const year = (r: SparqlRow, k: string) => (r[k] ? parseInt(r[k]!.value.slice(0, 4), 10) : undefined);
+  return rows.map((r) => ({
+    level: r.level!.value === "PT" ? "PT" : "WT",
+    team: r.team!.value,
+    code: r.code!.value,
+    from: year(r, "start"),
+    to: year(r, "end"),
+    codeFrom: year(r, "cstart"),
+    codeTo: year(r, "cend"),
+  }));
+}
+
+/**
+ * The teams of one level in one season according to Wikidata, as codes only: its labels are today's
+ * names, not the season's. A team that changed code during the year is listed under its newest code.
+ */
+export function wikidataTeamList(rows: WikidataTeamStatus[], level: Level, year: number): ListedTeam[] {
+  const within = (from?: number, to?: number) => (from === undefined || from <= year) && (to === undefined || to >= year);
+  const newest = new Map<string, WikidataTeamStatus>();
+  for (const r of rows) {
+    if (r.level !== level || !within(r.from, r.to) || !within(r.codeFrom, r.codeTo)) continue;
+    const have = newest.get(r.team);
+    if (!have || (r.codeFrom ?? -Infinity) > (have.codeFrom ?? -Infinity)) newest.set(r.team, r);
+  }
+  return [...newest.values()].map((r) => ({ code: r.code })).sort((a, b) => a.code.localeCompare(b.code));
 }
 
 function norm(name: string): string {

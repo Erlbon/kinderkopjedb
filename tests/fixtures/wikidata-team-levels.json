@@ -1,0 +1,316 @@
+{
+ "head": {
+  "vars": [
+   "team",
+   "level",
+   "start",
+   "end",
+   "code",
+   "cstart",
+   "cend"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "level": {
+     "type": "literal",
+     "value": "PT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q114792995"
+    },
+    "code": {
+     "type": "literal",
+     "value": "Q36"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2023-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2023-01-01T00:00:00Z"
+    },
+    "cend": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2025-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "PT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q115135943"
+    },
+    "code": {
+     "type": "literal",
+     "value": "TDT"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2024-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2023-01-01T00:00:00Z"
+    },
+    "cend": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2024-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "PT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q115135943"
+    },
+    "code": {
+     "type": "literal",
+     "value": "RKT"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2024-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2025-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "PT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q60786812"
+    },
+    "code": {
+     "type": "literal",
+     "value": "SRA"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2023-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2019-01-01T00:00:00Z"
+    },
+    "cend": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2022-05-14T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "PT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q60786812"
+    },
+    "code": {
+     "type": "literal",
+     "value": "TUD"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2023-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2022-05-15T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "PT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q114792995"
+    },
+    "code": {
+     "type": "literal",
+     "value": "PQT"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2023-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2026-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "WT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q310482"
+    },
+    "code": {
+     "type": "literal",
+     "value": "ACT"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2015-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2021-01-01T00:00:00Z"
+    },
+    "cend": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2023-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "WT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q310482"
+    },
+    "code": {
+     "type": "literal",
+     "value": "ALM"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2015-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2008-01-01T00:00:00Z"
+    },
+    "cend": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2020-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "WT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q310482"
+    },
+    "code": {
+     "type": "literal",
+     "value": "DAT"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2015-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2024-01-01T00:00:00Z"
+    },
+    "cend": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2025-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "WT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q310482"
+    },
+    "code": {
+     "type": "literal",
+     "value": "A2R"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2015-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2000-01-01T00:00:00Z"
+    },
+    "cend": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2007-01-01T00:00:00Z"
+    }
+   },
+   {
+    "level": {
+     "type": "literal",
+     "value": "WT"
+    },
+    "team": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q310482"
+    },
+    "code": {
+     "type": "literal",
+     "value": "DCT"
+    },
+    "start": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2015-01-01T00:00:00Z"
+    },
+    "cstart": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2026-01-01T00:00:00Z"
+    }
+   }
+  ]
+ }
+}

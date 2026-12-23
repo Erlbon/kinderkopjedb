@@ -18,6 +18,7 @@ import {
   parseLineage,
   parseOpenSeasons,
   parseTeamList,
+  parseWikidataTeams,
   sameDayInYear,
   seasonLevels,
   seasonTable,
@@ -25,6 +26,7 @@ import {
   setLevels,
   snapshotAsOf,
   teamsWithOtherNames,
+  wikidataTeamList,
   withoutSeasons,
 } from "../src/core";
 
@@ -311,5 +313,27 @@ describe("team levels (Wikipedia lists)", () => {
     const ok = seasonLevels(wt, pt, captured);
     expect(ok.levels.WT.sort()).toEqual([1488, 1552]);
     expect(ok.unmatched.length).toBeGreaterThan(0);
+  });
+
+  // Real Wikidata rows of four teams (the shape of the query in fetchWikidataTeams).
+  const wd = parseWikidataTeams(JSON.parse(read("tests/fixtures/wikidata-team-levels.json")).results.bindings);
+  it("takes a season's teams from Wikidata by the code each carried that year, never by label", () => {
+    expect(wikidataTeamList(wd, "PT", 2024)).toEqual([{ code: "Q36" }, { code: "TDT" }, { code: "TUD" }]);
+    expect(wikidataTeamList(wd, "PT", 2026)).toEqual([{ code: "PQT" }, { code: "RKT" }, { code: "TUD" }]); // codes of 2026; Wikidata's RKT is URR on DataRide, so it is shown as not found
+    expect(wikidataTeamList(wd, "PT", 2022)).toEqual([]); // none of them was a ProTeam yet
+    expect(wikidataTeamList(wd, "WT", 2023)).toEqual([{ code: "ACT" }]);
+    expect(wikidataTeamList(wd, "WT", 2024)).toEqual([{ code: "DAT" }]);
+  });
+  it("lists a team once, under its newest code, in the year it changed code", () => {
+    const row = (code: string, codeFrom: number, codeTo?: number) => ({ level: "PT" as const, team: "Q1", code, from: 2020, codeFrom, codeTo });
+    expect(wikidataTeamList([row("SRA", 2019, 2022), row("TUD", 2022)], "PT", 2022)).toEqual([{ code: "TUD" }]);
+  });
+  it("makes the levels of 2024 from the Wikipedia WorldTeams and the Wikidata ProTeams", () => {
+    const wt24 = parseTeamList(read("tests/fixtures/wiki-worldteams-2024.wikitext"));
+    const teams = [t(595, "UAD", "UAE TEAM EMIRATES", 9000, 1), t(901, "TUD", "TUDOR PRO CYCLING TEAM", 5000, 2), t(902, "Q36", "Q36.5 PRO CYCLING TEAM", 4000, 3), t(903, "LNS", "LI NING STAR", 3000, 4)];
+    const { levels, unmatched } = seasonLevels(wt24, wikidataTeamList(wd, "PT", 2024), teams);
+    expect(levels.WT).toEqual([595]);
+    expect(levels.PT.sort()).toEqual([901, 902]);
+    expect(unmatched.map((x) => x.code)).toContain("TDT"); // a ProTeam that is not in the captured ranking is reported
   });
 });
