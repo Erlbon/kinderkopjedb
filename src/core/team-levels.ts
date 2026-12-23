@@ -110,51 +110,61 @@ function norm(name: string): string {
     .replace(/[^a-z0-9]/g, "");
 }
 
+function findTeam(pool: TeamPoint[], l: ListedTeam): TeamPoint | undefined {
+  const byCode = pool.find((t) => t.code.toLowerCase() === l.code.toLowerCase());
+  if (byCode || !l.name) return byCode;
+  const n = norm(l.name);
+  return pool.find((t) => {
+    const m = norm(t.name);
+    return m === n || (n.length >= 8 && m.length >= 8 && (m.includes(n) || n.includes(m)));
+  });
+}
+
 /**
  * Find the captured teams that a Wikipedia list names. Code first (UCI codes), then the name.
  * Listed teams that are not found are returned for review: they may be outside the captured part of
- * the ranking, or spelled differently.
+ * the ranking, or spelled differently. What the season's own teams do not explain is tried against the
+ * codes and names the same teams carry in other seasons (otherSeasons), but only for teams not matched yet:
+ * a code is reused over the years (APT was Astana's in 2021 and is Alpecin's in 2026).
  */
-export function matchListed(listed: ListedTeam[], teams: TeamPoint[]): { ids: number[]; unmatched: ListedTeam[] } {
+export function matchListed(listed: ListedTeam[], teams: TeamPoint[], otherSeasons: TeamPoint[] = []): { ids: number[]; unmatched: ListedTeam[] } {
   const ids: number[] = [];
-  const unmatched: ListedTeam[] = [];
+  const left: ListedTeam[] = [];
   for (const l of listed) {
-    let hit = teams.find((t) => t.code.toLowerCase() === l.code.toLowerCase());
-    if (!hit && l.name) {
-      const n = norm(l.name);
-      hit = teams.find((t) => {
-        const m = norm(t.name);
-        return m === n || (n.length >= 8 && m.length >= 8 && (m.includes(n) || n.includes(m)));
-      });
-    }
-    if (hit) {
-      if (!ids.includes(hit.teamId)) ids.push(hit.teamId);
-    } else {
-      unmatched.push(l);
-    }
+    const hit = findTeam(teams, l);
+    if (!hit) left.push(l);
+    else if (!ids.includes(hit.teamId)) ids.push(hit.teamId);
+  }
+  const unmatched: ListedTeam[] = [];
+  for (const l of left) {
+    const hit = findTeam(otherSeasons.filter((t) => !ids.includes(t.teamId)), l);
+    if (hit) ids.push(hit.teamId);
+    else unmatched.push(l);
   }
   return { ids, unmatched };
 }
 
 /**
- * The season's teams plus the codes and names the same teams (same UCI id) carry in other captured seasons.
- * Wikipedia lists a renamed team under its current code and name (Alpecin: ADC in 2025, APT now).
+ * The codes and names that the season's teams (same UCI id) carry in other captured seasons, the nearest
+ * season first. Wikipedia lists a renamed team under its current code and name (Alpecin: ADC in 2025, APT now).
  */
-export function teamsWithOtherNames(cube: Cube, snap: TeamSnapshot): TeamPoint[] {
+export function namesInOtherSeasons(cube: Cube, snap: TeamSnapshot): TeamPoint[] {
   const ids = new Set(snap.teams.map((t) => t.teamId));
-  const others = cube.teamSnapshots.filter((s) => s !== snap).flatMap((s) => s.teams.filter((t) => ids.has(t.teamId)));
-  return [...snap.teams, ...others];
+  return cube.teamSnapshots
+    .filter((s) => s !== snap)
+    .sort((a, b) => Math.abs(a.season - snap.season) - Math.abs(b.season - snap.season))
+    .flatMap((s) => s.teams.filter((t) => ids.has(t.teamId)));
 }
 
 /**
  * The levels of one season from its two Wikipedia lists. An empty list is an error: teams missing from it
  * would count as lower-level, and every WorldTeam or ProTeam would show up as beaten by them.
  */
-export function seasonLevels(wtList: ListedTeam[], ptList: ListedTeam[], teams: TeamPoint[]): { levels: LevelsOfSeason; unmatched: ListedTeam[] } {
+export function seasonLevels(wtList: ListedTeam[], ptList: ListedTeam[], teams: TeamPoint[], otherSeasons: TeamPoint[] = []): { levels: LevelsOfSeason; unmatched: ListedTeam[] } {
   if (!wtList.length) throw new Error("no WorldTeam list could be read");
   if (!ptList.length) throw new Error("no ProTeam list could be read");
-  const wt = matchListed(wtList, teams);
-  const pt = matchListed(ptList, teams);
+  const wt = matchListed(wtList, teams, otherSeasons);
+  const pt = matchListed(ptList, teams, otherSeasons);
   return { levels: { WT: wt.ids, PT: pt.ids }, unmatched: [...wt.unmatched, ...pt.unmatched] };
 }
 

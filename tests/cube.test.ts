@@ -14,6 +14,7 @@ import {
   matchListed,
   monthlyMarkdown,
   monthlyOverview,
+  namesInOtherSeasons,
   onlyWorldAndPro,
   parseLineage,
   parseOpenSeasons,
@@ -25,7 +26,6 @@ import {
   seasonTableMarkdown,
   setLevels,
   snapshotAsOf,
-  teamsWithOtherNames,
   wikidataTeamList,
   withoutSeasons,
 } from "../src/core";
@@ -301,11 +301,21 @@ describe("team levels (Wikipedia lists)", () => {
     const alpecin = (code: string, name: string) => t(1488, code, name, 4000, 2);
     const c2025 = { date: "2025-10-19", season: 2025, momentId: null, complete: true, teams: [alpecin("ADC", "ALPECIN-DECEUNINCK"), t(3440, "LNS", "LI NING STAR", 3000, 3)] };
     const c2026 = { date: "2026-10-18", season: 2026, momentId: null, complete: true, teams: [alpecin("APT", "ALPECIN-PREMIER TECH"), t(1552, "NCI", "NETCOMPANY INEOS", 5000, 1)] };
-    const names = teamsWithOtherNames({ teamSnapshots: [c2025, c2026] }, c2025);
+    const others = namesInOtherSeasons({ teamSnapshots: [c2025, c2026] }, c2025);
     const listed = [{ code: "APT", name: "Alpecin-Premier Tech" }];
     expect(matchListed(listed, c2025.teams).ids).toEqual([]);
-    expect(matchListed(listed, names).ids).toEqual([1488]);
-    expect(names.some((x) => x.teamId === 1552)).toBe(false); // a team that is not in the season is not borrowed from another
+    expect(matchListed(listed, c2025.teams, others).ids).toEqual([1488]);
+    expect(others.some((x) => x.teamId === 1552)).toBe(false); // a team that is not in the season is not borrowed from another
+  });
+  it("does not give a code to the team that carried it years ago (APT was Astana's in 2021, Alpecin's from 2026)", () => {
+    const snap = (season: number, teams: ReturnType<typeof t>[]) => ({ date: season + "-10-18", season, momentId: null, complete: true, teams });
+    const c2021 = snap(2021, [t(1249, "APT", "ASTANA - PREMIER TECH", 3000, 3)]);
+    const c2025 = snap(2025, [t(1249, "XAT", "XDS ASTANA TEAM", 3000, 3), t(1488, "ADC", "ALPECIN-DECEUNINCK", 4000, 2)]);
+    const c2026 = snap(2026, [t(1488, "APT", "ALPECIN-PREMIER TECH", 4000, 2)]);
+    const others = namesInOtherSeasons({ teamSnapshots: [c2021, c2025, c2026] }, c2025);
+    const r = matchListed([{ code: "APT" }, { code: "XAT" }], c2025.teams, others);
+    expect(r.ids.sort()).toEqual([1249, 1488]);
+    expect(r.unmatched).toEqual([]);
   });
   it("refuses to make levels from an empty list, which would turn every WorldTeam into a lower-level team", () => {
     expect(() => seasonLevels([], pt, captured)).toThrow("no WorldTeam list");
