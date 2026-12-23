@@ -19,10 +19,12 @@ import {
   parseOpenSeasons,
   parseTeamList,
   sameDayInYear,
+  seasonLevels,
   seasonTable,
   seasonTableMarkdown,
   setLevels,
   snapshotAsOf,
+  teamsWithOtherNames,
   withoutSeasons,
 } from "../src/core";
 
@@ -285,5 +287,29 @@ describe("team levels (Wikipedia lists)", () => {
     const c2: Cube = { teamSnapshots: [{ date: "2025-10-19", season: 2025, momentId: null, complete: false, teams: captured }] };
     expect(onlyWorldAndPro(c2).teamSnapshots[0]!.teams).toHaveLength(6);
     expect(beatenByLowerLevel(c2, 2025)).toEqual({ lines: [], missing: 0 });
+  });
+
+  it("reads the bullet list of the 2023 and 2024 WorldTeams, with or without a word after the code", () => {
+    const list = parseTeamList(read("tests/fixtures/wiki-worldteams-2024.wikitext"));
+    expect(list).toHaveLength(18);
+    expect(list.slice(0, 3)).toEqual([{ code: "ADC" }, { code: "ARK" }, { code: "AST" }]);
+    expect(list.map((x) => x.code)).toContain("UAD");
+  });
+  it("finds a renamed team through its UCI id in another season (Alpecin: ADC in 2025, APT on Wikipedia)", () => {
+    const alpecin = (code: string, name: string) => t(1488, code, name, 4000, 2);
+    const c2025 = { date: "2025-10-19", season: 2025, momentId: null, complete: true, teams: [alpecin("ADC", "ALPECIN-DECEUNINCK"), t(3440, "LNS", "LI NING STAR", 3000, 3)] };
+    const c2026 = { date: "2026-10-18", season: 2026, momentId: null, complete: true, teams: [alpecin("APT", "ALPECIN-PREMIER TECH"), t(1552, "NCI", "NETCOMPANY INEOS", 5000, 1)] };
+    const names = teamsWithOtherNames({ teamSnapshots: [c2025, c2026] }, c2025);
+    const listed = [{ code: "APT", name: "Alpecin-Premier Tech" }];
+    expect(matchListed(listed, c2025.teams).ids).toEqual([]);
+    expect(matchListed(listed, names).ids).toEqual([1488]);
+    expect(names.some((x) => x.teamId === 1552)).toBe(false); // a team that is not in the season is not borrowed from another
+  });
+  it("refuses to make levels from an empty list, which would turn every WorldTeam into a lower-level team", () => {
+    expect(() => seasonLevels([], pt, captured)).toThrow("no WorldTeam list");
+    expect(() => seasonLevels(wt, [], captured)).toThrow("no ProTeam list");
+    const ok = seasonLevels(wt, pt, captured);
+    expect(ok.levels.WT.sort()).toEqual([1488, 1552]);
+    expect(ok.unmatched.length).toBeGreaterThan(0);
   });
 });

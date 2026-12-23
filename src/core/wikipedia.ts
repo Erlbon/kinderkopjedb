@@ -172,7 +172,7 @@ export async function fetchSection(title: string, index: string, f: typeof fetch
   const r = await f(url, { headers: HEADERS });
   if (!r.ok) throw new Error("Wikipedia answered " + r.status);
   const j = (await r.json()) as { parse?: { wikitext?: string }; error?: { info?: string } };
-  if (!j.parse?.wikitext) throw new Error(j.error?.info ?? "section not found: " + title + " " + index);
+  if (!j.parse?.wikitext) throw new Error(title + ": " + (j.error?.info ?? "section " + index + " not found"));
   return j.parse.wikitext;
 }
 

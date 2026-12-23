@@ -1,4 +1,4 @@
-import { Cube, TeamPoint, markdownCell } from "./cube";
+import { Cube, TeamPoint, TeamSnapshot, markdownCell } from "./cube";
 
 /**
  * Team levels (WorldTeam = WT, ProTeam = PT; every other team is "other", mostly Continental).
@@ -33,8 +33,13 @@ function cleanWiki(s: string): string {
     .trim();
 }
 
-/** Read a Wikipedia team table: either "| CODE / ! scope=row | name" rows or "|| CODE || ... ||" rows. */
+/**
+ * Read a Wikipedia team list: a table with "| CODE / ! scope=row | name" rows or "|| CODE || ... ||" rows,
+ * or (WorldTeams of 2023 and 2024) bullets of "{{UCI team code|ADC|2024}}", where a word such as "men" may follow the code.
+ */
 export function parseTeamList(wikitext: string): ListedTeam[] {
+  const bullets = wikitext.split(NL).map((l) => /^\*\s*\{\{UCI team code\|([A-Z0-9]{2,4})(?:\s[^|}]*)?\|/.exec(l.trim())?.[1]);
+  if (bullets.some(Boolean)) return bullets.filter((c): c is string => !!c).map((code) => ({ code }));
   const out: ListedTeam[] = [];
   for (const row of wikitext.split(NL + "|-")) {
     const lines = row.split(NL).map((l) => l.trim());
@@ -86,6 +91,28 @@ export function matchListed(listed: ListedTeam[], teams: TeamPoint[]): { ids: nu
     }
   }
   return { ids, unmatched };
+}
+
+/**
+ * The season's teams plus the codes and names the same teams (same UCI id) carry in other captured seasons.
+ * Wikipedia lists a renamed team under its current code and name (Alpecin: ADC in 2025, APT now).
+ */
+export function teamsWithOtherNames(cube: Cube, snap: TeamSnapshot): TeamPoint[] {
+  const ids = new Set(snap.teams.map((t) => t.teamId));
+  const others = cube.teamSnapshots.filter((s) => s !== snap).flatMap((s) => s.teams.filter((t) => ids.has(t.teamId)));
+  return [...snap.teams, ...others];
+}
+
+/**
+ * The levels of one season from its two Wikipedia lists. An empty list is an error: teams missing from it
+ * would count as lower-level, and every WorldTeam or ProTeam would show up as beaten by them.
+ */
+export function seasonLevels(wtList: ListedTeam[], ptList: ListedTeam[], teams: TeamPoint[]): { levels: LevelsOfSeason; unmatched: ListedTeam[] } {
+  if (!wtList.length) throw new Error("no WorldTeam list could be read");
+  if (!ptList.length) throw new Error("no ProTeam list could be read");
+  const wt = matchListed(wtList, teams);
+  const pt = matchListed(ptList, teams);
+  return { levels: { WT: wt.ids, PT: pt.ids }, unmatched: [...wt.unmatched, ...pt.unmatched] };
 }
 
 export function setLevels(cube: Cube, season: number, levels: LevelsOfSeason): void {
