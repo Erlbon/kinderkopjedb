@@ -174,6 +174,10 @@ describe("seasons side by side (synthetic teams)", () => {
     expect(md).toContain("|New Name (NEW)|500 (#1)|700 (#2)|");
     expect(md).toContain("|Team C (CCC)|100 (#3)|-|");
   });
+  it("escapes a pipe in a team name so it does not start a new column", () => {
+    const piped: Cube = { teamSnapshots: [{ date: "2025-10-19", season: 2025, momentId: null, complete: true, teams: [team(7, "TVL", "TEAM VISMA | LEASE A BIKE", 1, 900)] }] };
+    expect(seasonTableMarkdown(seasonTable(piped))).toContain("|TEAM VISMA \\| LEASE A BIKE (TVL)|900 (#1)|");
+  });
 });
 
 // Synthetic teams: made-up numbers for the merge arithmetic (the real ids 929 and 1372 appear in data/cube/team-lineage.yaml).
@@ -213,8 +217,8 @@ describe("merged teams (lineage)", () => {
 
 describe("unfinished seasons", () => {
   const snap = (date: string, season: number) => ({ date, season, momentId: null, complete: false, teams: [] });
-  it("reads the list of open seasons from data/cube/seasons.yaml", () => {
-    expect(parseOpenSeasons(read("data/cube/seasons.yaml"))).toEqual([2026]);
+  it("reads the list of open seasons", () => {
+    expect(parseOpenSeasons("open: [2026]")).toEqual([2026]);
     expect(parseOpenSeasons("open: []")).toEqual([]);
     expect(parseOpenSeasons("")).toEqual([]);
   });

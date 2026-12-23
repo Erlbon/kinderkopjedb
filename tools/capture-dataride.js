@@ -100,7 +100,6 @@
   // ---- rows on screen ----
   var rows = [];
   var trs = grid.querySelectorAll("tbody tr[data-uid], tbody tr");
-  var seen = {};
   for (var i = 0; i < trs.length; i++) {
     var tr = trs[i];
     if (tr.closest("table") !== grid.querySelector("table[role=grid], table")) continue;
@@ -108,8 +107,7 @@
     if (!tds || tds.length < 5) continue;
     var rankCell = tds[0].querySelector(".uci-margin-right");
     var rank = parseInt(text(rankCell), 10);
-    if (!rank || seen[rank]) continue;
-    seen[rank] = true;
+    if (!rank) continue;
     var changeEl = tds[0].querySelectorAll("td")[1];
     var change = text(changeEl); // "+1", "-2" or ""
     var link = tr.querySelector("a[href]");
@@ -176,12 +174,13 @@
     c.snapshots.push(snap);
   }
   snap.total = total || snap.total;
-  var byRank = {};
-  for (var r = 0; r < snap.rows.length; r++) byRank[snap.rows[r].rank] = snap.rows[r];
-  for (var k = 0; k < rows.length; k++) byRank[rows[k].rank] = rows[k];
-  snap.rows = Object.keys(byRank)
+  // teams on equal points share a rank, so a row is kept by its team id, not by its rank
+  var byTeam = {};
+  for (var r = 0; r < snap.rows.length; r++) byTeam[snap.rows[r].objectId] = snap.rows[r];
+  for (var k = 0; k < rows.length; k++) byTeam[rows[k].objectId] = rows[k];
+  snap.rows = Object.keys(byTeam)
     .map(function (x) {
-      return byRank[x];
+      return byTeam[x];
     })
     .sort(function (a, b) {
       return a.rank - b.rank;

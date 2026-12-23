@@ -980,7 +980,7 @@ export function seasonTableMarkdown(t: ReturnType<typeof seasonTable>): string {
   const sep = "|:-|" + t.columns.map(() => "-:").join("|") + "|";
   const rows = t.lines.map(
     (l) =>
-      "|" + l.name + " (" + l.code + ")|" +
+      "|" + markdownCell(l.name) + " (" + l.code + ")|" +
       l.points.map((p, i) => (p === undefined ? "-" : num(p) + (l.ranks[i] ? " (#" + l.ranks[i] + ")" : ""))).join("|") + "|",
   );
   const note = "UCI World Ranking points of each season's latest ranking (date in brackets); rank in brackets after the points. A dash means the team is not in the captured part of that ranking.";
@@ -1040,6 +1040,11 @@ export function monthlyOverview(cube: Cube, year: number, options: { top?: numbe
 
 // ---- markdown for the threads ----
 
+/** A team name inside a table cell: a pipe in the name (TEAM VISMA | LEASE A BIKE) would start a new column. */
+export function markdownCell(s: string): string {
+  return s.split("|").join(String.fromCharCode(92) + "|");
+}
+
 function num(n: number | undefined): string {
   if (n === undefined) return "-";
   return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -1059,7 +1064,7 @@ export function comparisonMarkdown(
   const head = "|Rank|Team|Nation|" + year + " (" + cutoff + ")|" + (year - 1) + " (same date)|Difference|";
   const sep = "|-:|:-|:-|-:|-:|-:|";
   const rows = c.lines.map(
-    (l) => "|" + (l.rankNow ?? "-") + "|" + l.name + " (" + l.code + ")|" + l.nation + "|" + num(l.now) + "|" + num(l.before) + "|" + signed(l.diff) + "|",
+    (l) => "|" + (l.rankNow ?? "-") + "|" + markdownCell(l.name) + " (" + l.code + ")|" + l.nation + "|" + num(l.now) + "|" + num(l.before) + "|" + signed(l.diff) + "|",
   );
   const note =
     (c.now ? "Ranking of " + c.now.date : "No " + year + " ranking on or before " + cutoff) +
@@ -1078,7 +1083,7 @@ export function monthlyMarkdown(lines: MonthLine[], year: number): string {
     const cell = (cur: number | undefined, prev: number | undefined) =>
       cur === undefined ? "-" : num(cur) + (prev === undefined ? "" : " (" + signed(round(cur - prev)) + ")");
     rows.push(
-      "|" + l.name + " (" + l.code + ")|" +
+      "|" + markdownCell(l.name) + " (" + l.code + ")|" +
         cols.map((c) => cell(l.gained[c.i], l.gainedBefore[c.i])).join("|") + "|",
     );
   }

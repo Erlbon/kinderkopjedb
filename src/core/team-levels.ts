@@ -1,4 +1,4 @@
-import { Cube, TeamPoint } from "./cube";
+import { Cube, TeamPoint, markdownCell } from "./cube";
 
 /**
  * Team levels (WorldTeam = WT, ProTeam = PT; every other team is "other", mostly Continental).
@@ -147,8 +147,8 @@ export function beatenMarkdown(seasonResults: { season: number; res: ReturnType<
     if (!res.date) continue;
     for (const l of res.lines) {
       rows.push(
-        "|" + season + "|" + l.team.name + " (" + l.team.code + ")|" + l.level + "|" + num(l.team.points) + "|" +
-          l.beatenBy.map((b) => b.name + " (" + num(b.points) + ")").join(", ") + "|",
+        "|" + season + "|" + markdownCell(l.team.name) + " (" + l.team.code + ")|" + l.level + "|" + num(l.team.points) + "|" +
+          l.beatenBy.map((b) => markdownCell(b.name) + " (" + num(b.points) + ")").join(", ") + "|",
       );
     }
     if (!res.lines.length) notes.push(season + ": no WorldTeam or ProTeam was beaten by a lower-level team.");
