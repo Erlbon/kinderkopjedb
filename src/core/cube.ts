@@ -396,11 +396,19 @@ export function queueStatus(cube: Cube): QueueLine[] {
 }
 
 /**
- * The team rankings of one category. Men's and women's teams share UCI codes and ranking dates, so every table and
- * the levels lookup work on one category at a time. Levels are only looked up for men's teams.
+ * The team rankings of one category, with the levels of its own teams. Men's and women's teams share UCI codes and
+ * ranking dates, so every table and the levels lookup work on one category at a time. They do not share UCI team ids
+ * (350 men's and 118 women's teams in the rankings of 2021 to 2026, none in both), so a level belongs to the category its team is ranked in.
  */
 export function ofCategory(cube: Cube, category: Category): Cube {
-  return { levels: category === "ME" ? cube.levels : undefined, teamSnapshots: cube.teamSnapshots.filter((s) => (s.category ?? "ME") === category) };
+  const teamSnapshots = cube.teamSnapshots.filter((s) => (s.category ?? "ME") === category);
+  const ids = new Set(teamSnapshots.flatMap((s) => s.teams.map((t) => t.teamId)));
+  const levels: NonNullable<Cube["levels"]> = {};
+  for (const [season, l] of Object.entries(cube.levels ?? {})) {
+    const own = { WT: l.WT.filter((id) => ids.has(id)), PT: l.PT.filter((id) => ids.has(id)) };
+    if (own.WT.length || own.PT.length) levels[season] = own;
+  }
+  return { levels, teamSnapshots };
 }
 
 /** Seasons that are still being raced (data/cube/seasons.yaml). */
