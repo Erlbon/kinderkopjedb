@@ -9,6 +9,7 @@ import {
   emptyCube,
   fetchSection,
   fetchSectionList,
+  fetchTeamName,
   fetchWikidataTeams,
   hasLevels,
   monthlyMarkdown,
@@ -146,12 +147,27 @@ export function initTeams(store: Store): void {
             ptList = wikidataTeamList(wikidata, "PT", y);
             fromWikidata.push("ProTeams from Wikidata (Wikipedia: " + ptWhy + ")");
           }
-          const { levels, unmatched } = seasonLevels(wtList, ptList, snap.teams, namesInOtherSeasons(cube(), snap));
+          const others = namesInOtherSeasons(cube(), snap);
+          let { levels, unmatched } = seasonLevels(wtList, ptList, snap.teams, others);
+          // a list may still carry a team's old code (FOR for Euskaltel–Euskadi): ask Wikipedia for the name behind each code not found and match that
+          const named = new Map<string, string>();
+          for (const u of unmatched) {
+            if (u.name) continue;
+            await sleep(1200);
+            const name = await fetchTeamName(u.code, y);
+            if (name) named.set(u.code, name);
+          }
+          if (named.size) {
+            const withName = (l: ListedTeam): ListedTeam => (named.has(l.code) ? { ...l, name: named.get(l.code) } : l);
+            ({ levels, unmatched } = seasonLevels(wtList.map(withName), ptList.map(withName), snap.teams, others));
+          }
           setLevels(cube(), y, levels);
+          const byName = [...named].filter(([code]) => !unmatched.some((u) => u.code === code)).map(([code, name]) => code + " = " + name);
           const lost = unmatched.map((t) => t.name ?? t.code);
           lines.push(
             y + ": " + levels.WT.length + " of " + wtList.length + " WorldTeams, " + levels.PT.length + " of " + ptList.length + " ProTeams found in the captured ranking" +
               (fromWikidata.length ? " - " + fromWikidata.join("; ") : "") +
+              (byName.length ? " (matched by name: " + byName.join(", ") + ")" : "") +
               (lost.length ? " (not found: " + lost.join(", ") + ")" : ""),
           );
         } catch (e) {

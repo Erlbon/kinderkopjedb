@@ -1,5 +1,5 @@
 import { Stage } from "./types";
-import { WikidataTeamStatus, parseWikidataTeams } from "./team-levels";
+import { WikidataTeamStatus, parseWikidataTeams, teamNameFromTemplate } from "./team-levels";
 
 /**
  * Wikipedia stage-table reader. Edition pages of stage races (for example
@@ -175,6 +175,15 @@ export async function fetchSection(title: string, index: string, f: typeof fetch
   const j = (await r.json()) as { parse?: { wikitext?: string }; error?: { info?: string } };
   if (!j.parse?.wikitext) throw new Error(title + ": " + (j.error?.info ?? "section " + index + " not found"));
   return j.parse.wikitext;
+}
+
+/** The name Wikipedia gives a UCI team code in a year: its lists only carry codes, and a team may still be listed under an old one (FOR in 2021 is Euskaltel–Euskadi, EUS on DataRide). */
+export async function fetchTeamName(code: string, year: number, f: typeof fetch = fetch): Promise<string | undefined> {
+  const url = API + "?action=expandtemplates&prop=wikitext&format=json&formatversion=2&origin=*&text=" + encodeURIComponent("{{UCI team code|" + code + "|" + year + "}}");
+  const r = await f(url, { headers: HEADERS });
+  if (!r.ok) throw new Error("Wikipedia answered " + r.status);
+  const j = (await r.json()) as { expandtemplates?: { wikitext?: string } };
+  return teamNameFromTemplate(j.expandtemplates?.wikitext ?? "");
 }
 
 // Every team's status (P31) as UCI ProTeam (Q78464255, 2020 on) or WorldTeam (Q6154783) with its years, and its UCI team codes (P1998) with years.

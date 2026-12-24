@@ -26,6 +26,7 @@ import {
   seasonTableMarkdown,
   setLevels,
   snapshotAsOf,
+  teamNameFromTemplate,
   wikidataTeamList,
   withoutSeasons,
 } from "../src/core";
@@ -316,6 +317,14 @@ describe("team levels (Wikipedia lists)", () => {
     const r = matchListed([{ code: "APT" }, { code: "XAT" }], c2025.teams, others);
     expect(r.ids.sort()).toEqual([1249, 1488]);
     expect(r.unmatched).toEqual([]);
+  });
+  it("matches a team that a list still carries under its old code through the name Wikipedia gives that code (FOR is Euskaltel–Euskadi, EUS on DataRide)", () => {
+    // what {{UCI team code|FOR|2021}} and {{UCI team code|TDE|2021}} expand to on Wikipedia
+    expect(teamNameFromTemplate("[[Euskaltel–Euskadi|Euskaltel–Euskadi]]")).toBe("Euskaltel–Euskadi");
+    expect(teamNameFromTemplate("[[Team TotalEnergies|Team TotalEnergies]][[Category:Cycling team data problems]]<sup>template problem</sup>")).toBeUndefined();
+    const season = [t(3102, "EUS", "EUSKALTEL - EUSKADI", 1028, 37), t(1277, "ARK", "TEAM ARKEA - SAMSIC", 5000, 17)];
+    expect(matchListed([{ code: "FOR" }, { code: "ARK" }], season).ids).toEqual([1277]);
+    expect(matchListed([{ code: "FOR", name: "Euskaltel–Euskadi" }, { code: "ARK" }], season).ids.sort()).toEqual([1277, 3102]);
   });
   it("refuses to make levels from an empty list, which would turn every WorldTeam into a lower-level team", () => {
     expect(() => seasonLevels([], pt, captured)).toThrow("no WorldTeam list");
