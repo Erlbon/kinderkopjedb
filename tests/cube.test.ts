@@ -15,6 +15,7 @@ import {
   monthlyMarkdown,
   monthlyOverview,
   namesInOtherSeasons,
+  ofCategory,
   onlyWorldAndPro,
   parseLineage,
   parseOpenSeasons,
@@ -53,6 +54,35 @@ describe("importing a capture file (real sample values)", () => {
     expect(c.now?.date).toBe("2026-10-13");
     expect(c.before).toBeUndefined();
     expect(comparisonMarkdown(c, 2026, "2026-10-13")).toContain("compared with no ranking");
+  });
+});
+
+describe("men's and women's rankings", () => {
+  // real values of the final 2026 rankings: both are dated 18 Oct 2026, and UAD was the men's UAE code until 2025
+  const file = (categoryId: number, objectId: number, code: string, name: string, points: number): CaptureFile => ({
+    format: "racethreads-capture/1",
+    snapshots: [{ key: "2:" + categoryId, rankingTypeId: 2, categoryId, season: "2026", date: "2026-10-18", momentId: categoryId, total: 1, complete: true, rows: [{ rank: 1, name, code, nation: "UAE", points, objectId, momentId: categoryId }] }],
+  });
+  const men = file(22, 595, "UEX", "UAE TEAM EMIRATES XRG", 30982.1);
+  const women = file(23, 1390, "UAD", "UAE TEAM L'IMAD", 22262.99);
+
+  it("keeps both when they have the same date, and gives each on its own", () => {
+    const cube = emptyCube();
+    expect(addCapture(cube, men)).toMatchObject({ added: 1, replaced: 0 });
+    expect(addCapture(cube, women)).toMatchObject({ added: 1, replaced: 0 });
+    expect(addCapture(cube, women)).toMatchObject({ added: 0, replaced: 1 });
+    setLevels(cube, 2026, { WT: [595], PT: [] });
+    const codes = (c: Cube) => c.teamSnapshots.map((s) => s.teams.map((t) => t.code));
+    expect(codes(ofCategory(cube, "ME"))).toEqual([["UEX"]]);
+    expect(codes(ofCategory(cube, "WE"))).toEqual([["UAD"]]);
+    // the levels are the men's: applied to the women's ranking they would empty it
+    expect(codes(onlyWorldAndPro(ofCategory(cube, "WE")))).toEqual([["UAD"]]);
+  });
+  it("leaves out the ranking of another category", () => {
+    const cube = emptyCube();
+    const r = addCapture(cube, file(26, 1, "XXX", "Some under-23 team", 10));
+    expect(cube.teamSnapshots).toEqual([]);
+    expect(r.skipped).toEqual(["2026 2026-10-18: not the men's or women's elite ranking"]);
   });
 });
 

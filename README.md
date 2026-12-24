@@ -76,10 +76,13 @@ takedown contact (a GitHub issue).
 First slice of the data cube: team ranking snapshots by date, from UCI DataRide. UCI points only.
 
 1. Drag the **Capture UCI table** link from the page to your bookmarks bar (the source is `tools/capture-dataride.js`).
-2. On DataRide open a *team ranking* page. Pick the season and date with the page's own dropdowns (the address
+2. On DataRide open a *team ranking* page, of Men Elite or Women Elite (Category on the rankings page). Pick the season and date with the page's own dropdowns (the address
    does not change when you do, so links cannot select a season). Press the bookmark on each page of the table
    (40 teams per page). It copies only the rows already on screen and sends no requests of its own.
 3. Press *Download collection* in its box and open the file in KinderkopjeDB. Repeat for each date you want.
+
+Men's and women's rankings are kept apart, also when they have the same date; **Category** on the page chooses which
+one the tables show. Rankings of other categories are left out.
 
 The page then shows the seasons side by side (the latest ranking captured for each season), season to date against
 the same date last year, and points earned per month against last year. Rules: the ranking used for "the same date last year" is the latest one on or before that day, never a later
@@ -101,7 +104,7 @@ them out unless you tick "Include unfinished seasons". Remove the year from that
 ### WorldTeams and ProTeams
 
 The main interest is the WorldTeams (WT) and ProTeams (PT); lower-level teams matter when they beat them.
-"Look up team levels (Wikipedia, Wikidata)" fetches, for each captured season, the WorldTeam list (the "UCI WorldTeam"
+"Look up team levels (Wikipedia, Wikidata)" (men's teams only) fetches, for each captured season, the WorldTeam list (the "UCI WorldTeam"
 article) and the ProTeam list ("List of <year> UCI ProTeams and Continental teams"), one request at a time with
 a pause, and matches them to the captured teams by UCI code and then by name. Where Wikipedia has no list (there is
 no ProTeam page for 2023 and 2024), the team statuses on Wikidata fill the gap, by UCI code only, because Wikidata's

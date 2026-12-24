@@ -17,16 +17,17 @@
   <legend class="mut">Compare teams' UCI World Ranking points across seasons, and month by month against last year. Teams are matched by UCI's own team id, so renamed teams stay one line.</legend>
   <p class="mut" style="margin:4px 0">
     <b>1.</b> Drag this link to your bookmarks bar: <a id="bookmarklet" class="btn" href="__BOOKMARKLET_HREF__">Capture UCI table</a>
-    <b>2.</b> Open <a href="https://dataride.uci.ch/iframe/Rankings/10/" target="_blank" rel="noopener">the DataRide rankings page</a> (the UCI World Ranking, road), choose the <em>team</em> ranking, pick the season and date with the page's own dropdowns, and press the bookmark on every page of the table (40 teams per page). It copies only what is on screen and makes no requests. A finished season is best taken once, dated after its last race.
+    <b>2.</b> Open <a href="https://dataride.uci.ch/iframe/Rankings/10/" target="_blank" rel="noopener">the DataRide rankings page</a> (the UCI World Ranking, road), choose <em>Men Elite</em> or <em>Women Elite</em> under Category and then the <em>team</em> ranking, pick the season and date with the page's own dropdowns, and press the bookmark on every page of the table (40 teams per page). It copies only what is on screen and makes no requests. A finished season is best taken once, dated after its last race.
     <b>3.</b> Press <em>Download collection</em> in its box, then open that file here.
   </p>
   <div class="row">
     <label class="btn">Open captured file(s)<input id="capturefile" type="file" accept=".json,application/json" multiple hidden></label>
     <button id="cubeclear">Clear rankings and results</button>
-    <button id="cubelevels" title="Fetches the WorldTeam and ProTeam lists of each captured season from Wikipedia, one request at a time; seasons Wikipedia has no list for (the ProTeams of 2023 and 2024) come from Wikidata">Look up team levels (Wikipedia, Wikidata)</button>
+    <button id="cubelevels" title="Men's teams only. Fetches the WorldTeam and ProTeam lists of each captured season from Wikipedia, one request at a time; seasons Wikipedia has no list for (the ProTeams of 2023 and 2024) come from Wikidata">Look up team levels (Wikipedia, Wikidata)</button>
   </div>
   <div id="cubemsg" class="mut" style="margin:6px 0"></div>
   <div class="row">
+    <label>Category <select id="cubecat"><option value="ME">Men elite</option><option value="WE">Women elite</option></select></label>
     <label>Year <input id="cubeyear" type="number" style="width:80px"></label>
     <label>As of <input id="cubecutoff" type="date"></label>
     <label>Top teams <input id="cubetop" type="number" value="20" style="width:70px"></label>

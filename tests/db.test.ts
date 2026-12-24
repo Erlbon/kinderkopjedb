@@ -10,8 +10,9 @@ function sampleCube(): Cube {
   const cube = emptyCube();
   const t = (teamId: number, code: string, name: string, rank: number, points: number) => ({ teamId, code, name, nation: "XXX", rank, points });
   cube.teamSnapshots.push(
-    { date: "2025-10-19", season: 2025, momentId: 1, complete: false, teams: [t(1, "AAA", "Team A", 1, 900.5), t(2, "BBB", "Team B", 2, 400)] },
-    { date: "2026-10-13", season: 2026, momentId: 2, complete: true, teams: [t(1, "AAB", "Team A New", 1, 700)] },
+    { date: "2025-10-19", category: "ME", season: 2025, momentId: 1, complete: false, teams: [t(1, "AAA", "Team A", 1, 900.5), t(2, "BBB", "Team B", 2, 400)] },
+    { date: "2026-10-13", category: "ME", season: 2026, momentId: 2, complete: true, teams: [t(1, "AAB", "Team A New", 1, 700)] },
+    { date: "2026-10-13", category: "WE", season: 2026, momentId: 3, complete: true, teams: [t(3, "AAA", "Team A Women", 1, 650)] },
   );
   setLevels(cube, 2026, { WT: [1], PT: [] });
   setLevels(cube, 2025, { WT: [1], PT: [2] });
@@ -82,7 +83,7 @@ describe("saving and loading the cube", () => {
     const cube = sampleCube();
     saveCube(db, cube);
     saveCube(db, cube);
-    expect(db.exec("SELECT count(*) FROM team_snapshot")[0]!.values[0]![0]).toBe(2);
+    expect(db.exec("SELECT count(*) FROM team_snapshot")[0]!.values[0]![0]).toBe(3);
     expect(db.exec("SELECT count(*) FROM result_row")[0]!.values[0]![0]).toBe(2);
   });
   it("an empty cube loads as an empty cube", () => {
@@ -107,7 +108,7 @@ describe("the SQL box", () => {
   const db = openDatabase(SQL);
   saveCube(db, sampleCube());
   it("answers questions with the views", () => {
-    const r = querySql(db, "SELECT team_id, code, points FROM v_team_points WHERE season = 2026");
+    const r = querySql(db, "SELECT team_id, code, points FROM v_team_points WHERE season = 2026 AND category = 'ME'");
     expect(r.columns).toEqual(["team_id", "code", "points"]);
     expect(r.rows).toEqual([[1, "AAB", 700]]);
     const pts = querySql(db, "SELECT team, SUM(points) AS p FROM v_results GROUP BY team ORDER BY p DESC");
@@ -120,7 +121,7 @@ describe("the SQL box", () => {
   it("refuses anything that writes, also behind a second statement", () => {
     expect(() => querySql(db, "DELETE FROM team_rank")).toThrow(/Only SELECT/);
     expect(() => querySql(db, "SELECT 1; DELETE FROM team_rank")).toThrow();
-    expect(db.exec("SELECT count(*) FROM team_rank")[0]!.values[0]![0]).toBe(3);
+    expect(db.exec("SELECT count(*) FROM team_rank")[0]!.values[0]![0]).toBe(4);
     // and the database accepts writes again afterwards
     setKv(db, "k", "v");
     expect(getKv(db, "k")).toBe("v");
@@ -144,6 +145,23 @@ describe("upgrading an older database", () => {
     const cube = loadCube(upgraded);
     expect(cube.raceResults![0]).toMatchObject({ uciId: 78462, name: "Paris - Tours Elite" });
     expect(cube.raceResults![0]!.contributor).toBeUndefined();
+  });
+  it("a version 7 file keeps its team rankings, as the men's, and then takes a women's ranking of the same date", async () => {
+    const { MIGRATIONS } = await import("../src/db");
+    const old = new SQL.Database();
+    for (let v = 1; v <= 7; v++) old.exec(MIGRATIONS[v]!);
+    old.run("INSERT INTO meta(key, value) VALUES ('schema_version', '7')");
+    old.run("INSERT INTO team_snapshot(id, season, date, moment_id, complete) VALUES (4, 2026, '2026-10-18', 208284, 1)");
+    old.run("INSERT INTO team_rank(snapshot_id, team_id, code, name, nation, rank, points) VALUES (4, 595, 'UEX', 'UAE TEAM EMIRATES XRG', 'UAE', 1, 30982.1)");
+    const upgraded = openDatabase(SQL, old.export());
+    const men = { date: "2026-10-18", category: "ME", season: 2026, momentId: 208284, complete: true, teams: [{ teamId: 595, code: "UEX", name: "UAE TEAM EMIRATES XRG", nation: "UAE", rank: 1, points: 30982.1 }] };
+    const cube = loadCube(upgraded);
+    expect(cube.teamSnapshots).toEqual([men]);
+    const women = { ...men, category: "WE" as const, momentId: 208288, teams: [{ ...men.teams[0]!, teamId: 1390, code: "UAD", name: "UAE TEAM L'IMAD", points: 22262.99 }] };
+    cube.teamSnapshots.push(women);
+    saveCube(upgraded, cube);
+    expect(loadCube(openDatabase(SQL, upgraded.export())).teamSnapshots).toEqual([men, women]);
+    expect(upgraded.exec("SELECT category, code FROM v_team_points ORDER BY category")[0]!.values).toEqual([["ME", "UEX"], ["WE", "UAD"]]);
   });
   it("two events of one race with the same names are both saved", () => {
     const cube = emptyCube();
