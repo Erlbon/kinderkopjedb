@@ -54,14 +54,14 @@ export const DICTIONARY: TableDoc[] = [
   {
     name: "team_level",
     kind: "table",
-    summary: "Which men's teams were WorldTeams or ProTeams in a season (from Wikipedia). Teams that are not listed are lower-level, mostly Continental.",
+    summary: "Which teams, men's and women's, were WorldTeams or ProTeams in a season (from Wikipedia and Wikidata). Teams that are not listed are lower-level, mostly Continental. Women's ProTeams exist from 2025.",
     columns: [
       { name: "season", meaning: "The season." },
       { name: "team_id", meaning: "UCI's team number, as in team_rank." },
       { name: "level", meaning: "WT = WorldTeam, PT = ProTeam." },
     ],
     links: "team_id = team_rank.team_id",
-    example: { title: "WorldTeams and ProTeams per season", sql: "SELECT season, level, COUNT(*) AS teams FROM team_level GROUP BY season, level ORDER BY season DESC, level" },
+    example: { title: "WorldTeams and ProTeams per season", sql: "SELECT category, season, level, COUNT(DISTINCT team_id) AS teams FROM team_level JOIN v_team_points USING (season, team_id) GROUP BY category, season, level ORDER BY category, season DESC, level" },
   },
   {
     name: "race_result",

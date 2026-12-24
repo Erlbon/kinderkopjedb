@@ -35,6 +35,7 @@ import type { Store } from "../store";
 
 const lineage = parseLineage(lineageYaml);
 const openSeasons = parseOpenSeasons(seasonsYaml);
+const FIRST_WOMENS_PROTEAMS = 2025; // the season in which the UCI started the level
 
 export function initTeams(store: Store): void {
   const category = () => $<HTMLSelectElement>("cubecat").value as Category;
@@ -55,8 +56,6 @@ export function initTeams(store: Store): void {
 
   function refresh(): void {
     $("cubemsg").textContent = summary();
-    const men = category() === "ME";
-    $<HTMLButtonElement>("cubelevels").disabled = !men;
     const cube = ofCategory(store.cube, category());
     const showOpen = $<HTMLInputElement>("cubeopen").checked;
     const ys = seasonsOf(cube).filter((y) => showOpen || !openSeasons.includes(y));
@@ -74,7 +73,7 @@ export function initTeams(store: Store): void {
 
     // Merged teams (Lotto + Intermarché-Wanty before 2026) are added together when the box is ticked.
     const base = showOpen ? cube : withoutSeasons(cube, openSeasons);
-    const combine = men && $<HTMLInputElement>("cubecombine").checked;
+    const combine = category() === "ME" && $<HTMLInputElement>("cubecombine").checked;
     const merged = combine ? combineMerged(base, lineage) : base;
     const anyLevels = ys.some((y) => hasLevels(cube, y));
     const view = anyLevels && $<HTMLInputElement>("cubelevelonly").checked ? onlyWorldAndPro(merged) : merged;
@@ -120,40 +119,49 @@ export function initTeams(store: Store): void {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   $("cubelevels").onclick = async () => {
     const msg = $("cubemsg");
-    const cube = ofCategory(store.cube, "ME"); // the button is off for women's teams
+    const chosen = category();
+    const men = chosen === "ME";
+    const cube = ofCategory(store.cube, chosen);
     const years = seasonsOf(cube).filter((y) => !hasLevels(cube, y));
     if (!years.length) {
-      msg.textContent = "Team levels are already loaded for every season in the cube.";
+      msg.textContent = CATEGORY_NAMES[chosen] + ": team levels are already loaded for every season in the cube.";
       return;
     }
     const lines: string[] = [];
     let wikidata: WikidataTeamStatus[] | undefined;
     try {
       msg.textContent = "Fetching the WorldTeam list structure from Wikipedia ...";
-      const wtSections = await fetchSectionList("UCI WorldTeam");
+      // men: one article with a section per year; women: a section of each season's own page
+      const menSections = men ? await fetchSectionList("UCI WorldTeam") : [];
       for (const y of years) {
         await sleep(1200); // one request at a time, with a pause: Wikipedia limits bursts
         msg.textContent = "Fetching " + y + " ...";
         try {
           const snap = cube.teamSnapshots.filter((s) => s.season === y).sort((a, b) => b.date.localeCompare(a.date))[0]!;
-          const wtIdx = wtSections.find((s) => s.line === String(y))?.index;
-          let wtList = wtIdx ? parseTeamList(await fetchSection("UCI WorldTeam", wtIdx)) : [];
+          const wtPage = men ? "UCI WorldTeam" : y + " UCI Women's World Tour";
+          const wtIdx = men
+            ? menSections.find((s) => s.line === String(y))?.index
+            : (await fetchSectionList(wtPage)).find((s) => s.line === "Teams" || s.line.endsWith("WorldTeams"))?.index;
+          if (!men) await sleep(1200);
+          let wtList = wtIdx ? parseTeamList(await fetchSection(wtPage, wtIdx)) : [];
           await sleep(1200);
-          let ptList: ListedTeam[] = [];
+          let ptList: ListedTeam[] | undefined;
           let ptWhy = "its list could not be read";
-          try {
-            ptList = parseTeamList(await fetchSection("List of " + y + " UCI ProTeams and Continental teams", "1"));
-          } catch (e) {
-            ptWhy = e instanceof Error ? e.message : String(e); // no such page for 2023 and 2024: Wikidata fills the gap below, and the reason is shown
-          }
+          if (men) {
+            try {
+              ptList = parseTeamList(await fetchSection("List of " + y + " UCI ProTeams and Continental teams", "1"));
+            } catch (e) {
+              ptWhy = e instanceof Error ? e.message : String(e); // no such page for 2023 and 2024: Wikidata fills the gap below, and the reason is shown
+            }
+          } else ptWhy = "it lists only the present women's ProTeams";
           const fromWikidata: string[] = [];
           if (!wtList.length) {
-            wikidata ??= await fetchWikidataTeams();
+            wikidata ??= await fetchWikidataTeams(chosen);
             wtList = wikidataTeamList(wikidata, "WT", y);
             fromWikidata.push("WorldTeams from Wikidata (" + (wtIdx ? "Wikipedia's list could not be read" : "Wikipedia has no section for the year") + ")");
           }
-          if (!ptList.length) {
-            wikidata ??= await fetchWikidataTeams();
+          if (!ptList?.length && (men || y >= FIRST_WOMENS_PROTEAMS)) {
+            wikidata ??= await fetchWikidataTeams(chosen);
             ptList = wikidataTeamList(wikidata, "PT", y);
             fromWikidata.push("ProTeams from Wikidata (Wikipedia: " + ptWhy + ")");
           }
@@ -164,18 +172,19 @@ export function initTeams(store: Store): void {
           for (const u of unmatched) {
             if (u.name) continue;
             await sleep(1200);
-            const name = await fetchTeamName(u.code, y);
+            const name = await fetchTeamName(u.template ?? u.code + "|" + y);
             if (name) named.set(u.code, name);
           }
           if (named.size) {
             const withName = (l: ListedTeam): ListedTeam => (named.has(l.code) ? { ...l, name: named.get(l.code) } : l);
-            ({ levels, unmatched } = seasonLevels(wtList.map(withName), ptList.map(withName), snap.teams, others));
+            ({ levels, unmatched } = seasonLevels(wtList.map(withName), ptList?.map(withName), snap.teams, others));
           }
           setLevels(store.cube, y, levels);
           const byName = [...named].filter(([code]) => !unmatched.some((u) => u.code === code)).map(([code, name]) => code + " = " + name);
           const lost = unmatched.map((t) => t.name ?? t.code);
           lines.push(
-            y + ": " + levels.WT.length + " of " + wtList.length + " WorldTeams, " + levels.PT.length + " of " + ptList.length + " ProTeams found in the captured ranking" +
+            y + ": " + levels.WT.length + " of " + wtList.length + " WorldTeams" + (ptList ? ", " + levels.PT.length + " of " + ptList.length + " ProTeams" : "") + " found in the captured ranking" +
+              (ptList ? "" : " (no women's ProTeams before " + FIRST_WOMENS_PROTEAMS + ")") +
               (fromWikidata.length ? " - " + fromWikidata.join("; ") : "") +
               (byName.length ? " (matched by name: " + byName.join(", ") + ")" : "") +
               (lost.length ? " (not found: " + lost.join(", ") + ")" : ""),

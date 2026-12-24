@@ -1,3 +1,4 @@
+import type { Category } from "./dataride";
 import { Stage } from "./types";
 import { WikidataTeamStatus, parseWikidataTeams, teamNameFromTemplate } from "./team-levels";
 
@@ -177,25 +178,35 @@ export async function fetchSection(title: string, index: string, f: typeof fetch
   return j.parse.wikitext;
 }
 
-/** The name Wikipedia gives a UCI team code in a year: its lists only carry codes, and a team may still be listed under an old one (FOR in 2021 is Euskaltel–Euskadi, EUS on DataRide). */
-export async function fetchTeamName(code: string, year: number, f: typeof fetch = fetch): Promise<string | undefined> {
-  const url = API + "?action=expandtemplates&prop=wikitext&format=json&formatversion=2&origin=*&text=" + encodeURIComponent("{{UCI team code|" + code + "|" + year + "}}");
+/**
+ * The name Wikipedia gives a UCI team code in a year ("FOR|2021"): its lists only carry codes, and a team may still be listed under an old one (FOR in 2021 is Euskaltel–Euskadi, EUS on DataRide).
+ * Ask with the list's own text where it has one: "UAD women|2026b" is UAE Team L'Imad, "UAD|2026" the men's team.
+ */
+export async function fetchTeamName(template: string, f: typeof fetch = fetch): Promise<string | undefined> {
+  const url = API + "?action=expandtemplates&prop=wikitext&format=json&formatversion=2&origin=*&text=" + encodeURIComponent("{{UCI team code|" + template + "}}");
   const r = await f(url, { headers: HEADERS });
   if (!r.ok) throw new Error("Wikipedia answered " + r.status);
   const j = (await r.json()) as { expandtemplates?: { wikitext?: string } };
   return teamNameFromTemplate(j.expandtemplates?.wikitext ?? "");
 }
 
-// Every team's status (P31) as UCI ProTeam (Q78464255, 2020 on) or WorldTeam (Q6154783) with its years, and its UCI team codes (P1998) with years.
-// Searching Wikidata for "UCI ProTeam" finds Q20638319 first, which is the old name of the WorldTeam (2005 to 2014).
-const TEAM_QUERY =
-  'SELECT ?team ?level ?start ?end ?code ?cstart ?cend WHERE { VALUES (?cls ?level) { (wd:Q78464255 "PT") (wd:Q6154783 "WT") } ' +
-  "?team p:P31 ?st . ?st ps:P31 ?cls . OPTIONAL { ?st pq:P580 ?start } OPTIONAL { ?st pq:P582 ?end } " +
-  "?team p:P1998 ?cs . ?cs ps:P1998 ?code . OPTIONAL { ?cs pq:P580 ?cstart } OPTIONAL { ?cs pq:P582 ?cend } }";
+// Wikidata's items for the statuses "UCI ProTeam" (men 2020 on, women 2025 on) and "UCI WorldTeam".
+// Searching Wikidata for "UCI ProTeam" finds Q20638319 first, which is the old name of the men's WorldTeam (2005 to 2014).
+const TEAM_STATUSES: Record<Category, string> = {
+  ME: '(wd:Q78464255 "PT") (wd:Q6154783 "WT")',
+  WE: '(wd:Q130604574 "PT") (wd:Q80425135 "WT")',
+};
 
-/** One request to the Wikidata query service (no custom headers, so the browser sends no preflight). */
-export async function fetchWikidataTeams(f: typeof fetch = fetch): Promise<WikidataTeamStatus[]> {
-  const r = await f("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(TEAM_QUERY));
+/**
+ * Every team's status (P31) as ProTeam or WorldTeam with its years, and its UCI team codes (P1998) with years.
+ * One request to the Wikidata query service (no custom headers, so the browser sends no preflight).
+ */
+export async function fetchWikidataTeams(category: Category, f: typeof fetch = fetch): Promise<WikidataTeamStatus[]> {
+  const query =
+    "SELECT ?team ?level ?start ?end ?code ?cstart ?cend WHERE { VALUES (?cls ?level) { " + TEAM_STATUSES[category] + " } " +
+    "?team p:P31 ?st . ?st ps:P31 ?cls . OPTIONAL { ?st pq:P580 ?start } OPTIONAL { ?st pq:P582 ?end } " +
+    "?team p:P1998 ?cs . ?cs ps:P1998 ?code . OPTIONAL { ?cs pq:P580 ?cstart } OPTIONAL { ?cs pq:P582 ?cend } }";
+  const r = await f("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(query));
   if (!r.ok) throw new Error("Wikidata answered " + r.status);
   const j = (await r.json()) as { results?: { bindings?: Parameters<typeof parseWikidataTeams>[0] } };
   if (!j.results?.bindings) throw new Error("Wikidata gave no team list");

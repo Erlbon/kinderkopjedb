@@ -77,6 +77,9 @@ describe("men's and women's rankings", () => {
     expect(codes(ofCategory(cube, "WE"))).toEqual([["UAD"]]);
     // the levels are the men's: applied to the women's ranking they would empty it
     expect(codes(onlyWorldAndPro(ofCategory(cube, "WE")))).toEqual([["UAD"]]);
+    setLevels(cube, 2026, { WT: [1390], PT: [] });
+    expect(ofCategory(cube, "ME").levels).toEqual({ 2026: { WT: [595], PT: [] } });
+    expect(ofCategory(cube, "WE").levels).toEqual({ 2026: { WT: [1390], PT: [] } });
   });
   it("leaves out the ranking of another category", () => {
     const cube = emptyCube();
@@ -325,8 +328,16 @@ describe("team levels (Wikipedia lists)", () => {
   it("reads the bullet list of the 2023 and 2024 WorldTeams, with or without a word after the code", () => {
     const list = parseTeamList(read("tests/fixtures/wiki-worldteams-2024.wikitext"));
     expect(list).toHaveLength(18);
-    expect(list.slice(0, 3)).toEqual([{ code: "ADC" }, { code: "ARK" }, { code: "AST" }]);
+    expect(list.slice(0, 3).map((x) => x.code)).toEqual(["ADC", "ARK", "AST"]);
     expect(list.map((x) => x.code)).toContain("UAD");
+  });
+  it("loses no team of the women's lists: a plain link without a code (2025), a first team on the line that opens the columns (2026)", () => {
+    const y2025 = ["{{columns-list|", "* {{UCI team code|CTC|2025}}", "* [[FDJ-Suez]]<!--await template change {{UCI team code|TFS|2025}} -->", "* {{UCI team code|TVL women|2025}}|colwidth=width}}"];
+    const list = parseTeamList(y2025.join("\n"));
+    expect(list).toEqual([{ code: "CTC", template: "CTC|2025" }, { code: "", name: "FDJ-Suez" }, { code: "TVL", template: "TVL women|2025" }]);
+    expect(matchListed(list, [t(1112, "TFS", "FDJ-SUEZ", 12490.51, 1), t(3284, "LTK", "LIDL - TREK", 10139.56, 4)]).ids).toEqual([1112]);
+    const y2026 = ["{{columns-list|* {{UCI team code|AGS|2026}}", "* {{UCI team code|CSR|2026b}}"];
+    expect(parseTeamList(y2026.join("\n"))).toEqual([{ code: "AGS", template: "AGS|2026" }, { code: "CSR", template: "CSR|2026b" }]);
   });
   it("finds a renamed team through its UCI id in another season (Alpecin: ADC in 2025, APT on Wikipedia)", () => {
     const alpecin = (code: string, name: string) => t(1488, code, name, 4000, 2);
@@ -359,6 +370,7 @@ describe("team levels (Wikipedia lists)", () => {
   it("refuses to make levels from an empty list, which would turn every WorldTeam into a lower-level team", () => {
     expect(() => seasonLevels([], pt, captured)).toThrow("no WorldTeam list");
     expect(() => seasonLevels(wt, [], captured)).toThrow("no ProTeam list");
+    expect(seasonLevels(wt, undefined, captured).levels.PT).toEqual([]); // a women's season before 2025 had no ProTeams
     const ok = seasonLevels(wt, pt, captured);
     expect(ok.levels.WT.sort()).toEqual([1488, 1552]);
     expect(ok.unmatched.length).toBeGreaterThan(0);
