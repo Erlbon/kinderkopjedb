@@ -12,12 +12,13 @@
 <header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span></a></header>
 <h1>Threads</h1>
 <nav><a href="index.html">Intro</a><a class="active" href="threads.html">Threads</a><a href="teams.html">Teams and points</a><a href="races.html">Races</a><a href="collect.html">Collect</a><a href="data.html">Data</a></nav>
-<p class="mut">Season YAML in, Reddit-ready threads out. Everything runs in your browser and is kept in a SQLite database there; nothing is uploaded. <span>__VERSION__</span></p>
+<p class="mut">Describe the season as text (in the YAML format) and get threads that are ready for Reddit. Everything runs in your browser and is kept in a SQLite database there; nothing is uploaded. <span>__VERSION__</span></p>
 <div id="appstatus" class="warn"></div>
 
 <h2>1. Calendar</h2>
 <fieldset>
-  <legend class="mut">Draft a season from an iCal calendar (e.g. the INRNG feed saved as .ics)</legend>
+  <legend class="mut">Make a first season from an iCal calendar, for example the INRNG calendar, saved as an .ics file</legend>
+  <p class="warn"><b>&#9888;&#65038; Warning:</b> First press <b>Download season.yaml</b> in part 5 if you want to keep your season. <b>Open .ics file</b> replaces the season at once, and you cannot undo it.</p>
   <div class="row">
     <label>Year <input id="year" type="number" value="2026"></label>
     <span id="clsboxes" class="row"></span>
@@ -28,7 +29,8 @@
 
 <h2>2. Wikipedia helpers</h2>
 <fieldset>
-  <legend class="mut">Drafts from Wikipedia/Wikidata. A secondary source: check every value before posting.</legend>
+  <legend class="mut">First values from Wikipedia and Wikidata. <b>Fill stages + rest days</b> keeps the values that you typed. <b>Look up website</b> can replace the official site and the Wikipedia link in the race registry. Check every value before you post, because Wikipedia can be wrong.</legend>
+  <p class="warn"><b>&#9888;&#65038; Warning:</b> Keep the notes that you need before you press <b>Fill stages + rest days</b>. It removes all notes (lines with #) from the season.</p>
   <div class="row">
     <label>Race <select id="wprace"></select></label>
     <label>Edition page <input id="wptitle" type="text" value="2026 Tour de France" size="28"></label>
@@ -41,14 +43,21 @@
 
 <h2>3. Learn from old threads</h2>
 <fieldset>
-  <legend class="mut">Paste one or more old race threads (markdown). Homepage, Wikipedia, socials, FirstCycling id and PCS slug go into the race registry; year-specific rows (roadbook, previews, where to watch) are left out. With threads of two or more years of a race, links that stay the same go into the registry too, and links that change only their year or stage number go in as patterns ({year}, {stage}). The newest edition's own links (roadbook, previews, TV ...) are written above the race in the season below, to replace or drop. The JSON the thread finder on Reddit copies can be pasted here as it is.</legend>
+  <legend class="mut">Paste one or more old race threads (markdown), or the JSON that the thread finder on Reddit copies. The tool puts the lasting links of each race in the race registry (see part 5).</legend>
+  <ul class="steps mut">
+    <li><b>Goes into the registry:</b> the official site, Wikipedia, social media, the FirstCycling id and the PCS slug (the name of the race in the address on ProCyclingStats).</li>
+    <li><b>Two or more years of one race:</b> links that are the same each year also go in. Links that change only the year or the stage number go in as a pattern, with {year} or {stage}.</li>
+    <li><b>Links of one year only</b> (roadbook, previews, TV): the tool writes them as notes (lines with #) above the race in the season. If the race is not in the season, it shows them below this box. Replace them or delete them.</li>
+  </ul>
   <textarea id="oldthreads" spellcheck="false" style="min-height:100px" placeholder="[Race Thread] 2026 Strade Bianche ME (1.UWT) ..."></textarea>
   <div class="row"><button id="learn">Learn from these threads</button></div>
   <div id="learnmsg" class="mut" style="white-space:pre-wrap"></div>
 </fieldset>
 
 <fieldset>
-  <legend class="mut">Import a stage table: paste the table from your internal work thread (any column order). Fills the race selected under "Wikipedia helpers". Rest days are the days without a stage.</legend>
+  <legend class="mut">Import a stage table: paste the table from your internal work thread. The columns can be in any order. Days without a stage become rest days.</legend>
+  <p class="mut" style="margin:6px 0">The stages go to the race that you chose in the <b>Race</b> box in part 2.</p>
+  <p class="warn"><b>&#9888;&#65038; Warning:</b> First press <b>Download season.yaml</b> in part 5 if you want to keep the old values. The values in the pasted table replace the values in the season. This button also removes all notes (lines with #) from the season.</p>
   <textarea id="stagetable" spellcheck="false" style="min-height:100px" placeholder="| Date | Stage | Route | Length | Type |Altitude|Finish|Time |"></textarea>
   <div class="row"><button id="stageimport">Import stages into the selected race</button></div>
   <div id="stagemsg" class="mut" style="white-space:pre-wrap"></div>
@@ -56,7 +65,7 @@
 
 <h2>4. Table layout</h2>
 <fieldset>
-  <legend class="mut">Drag the column headers to reorder them. Moderators build the tables differently; pick yours.</legend>
+  <legend class="mut">Choose a layout, or make your own. Drag a line to change the order of the columns. The tool saves your layout at once. <b>Reset to standard</b> deletes your own layout.</legend>
   <div class="row">
     <label>Layout <select id="layoutname"></select></label>
     <label>Table <select id="layoutkind"><option value="stage">Stage table</option><option value="oneday">One-day table</option></select></label>
@@ -75,18 +84,20 @@
 </fieldset>
 
 <h2>5. Season (edit freely)</h2>
+<p class="warn"><b>&#9888;&#65038; Warning:</b> Press <b>Generate threads</b> after each change. That button also saves the season and the race registry. If you close this page first, or change data in another tab, your changes are lost. If the page shows errors, nothing is saved until you correct them.</p>
 <textarea id="season" spellcheck="false"></textarea>
 <details>
-  <summary class="mut">Race registry: official sites, social links, FirstCycling ids, PCS slugs (kept between years)</summary>
+  <summary class="mut">Race registry: the links and ids of each race that stay the same every year (official site, social media, FirstCycling, PCS)</summary>
   <textarea id="registry" spellcheck="false"></textarea>
 </details>
 <div class="row" style="margin-top:8px">
   <button id="render">Generate threads</button>
-  <button id="reset">Reset to examples</button>
   <button id="dl-yaml">Download season.yaml</button>
   <button id="dl-md">Download all threads (.md)</button>
 </div>
 <p id="msg" class="mut"></p>
+<p class="warn"><b>&#9888;&#65038; Warning:</b> First save a copy on the <a href="data.html">Data</a> page. <b>Reset to examples</b> replaces your season and your race registry with the examples at once. You cannot undo it.</p>
+<div class="row"><button id="reset">Reset to examples</button></div>
 
 <h2>6. Threads</h2>
 <div id="out"></div>

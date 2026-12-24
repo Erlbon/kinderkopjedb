@@ -27,6 +27,10 @@ button.ok{background:#2e7d32;color:#fff;border-color:#2e7d32}
 textarea{width:100%;min-height:160px;font:12px ui-monospace,Consolas,monospace;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
 details pre,pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);padding:8px;border-radius:6px}
 .warn{color:var(--warn);font-size:13px;margin-top:4px}
+p.warn{margin:8px 0}
+.steps{margin:6px 0;padding-left:24px}
+.steps li{margin:6px 0}
+.steps a.btn{display:inline-block}
 .err,#msg.err{color:var(--err);white-space:pre-wrap}
 fieldset{border:1px solid var(--line);border-radius:6px;margin:8px 0}
 #layoutlist li{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin:4px 0}

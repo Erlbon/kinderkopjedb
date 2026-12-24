@@ -121,7 +121,7 @@ export function initData(store: Store): void {
   $<HTMLInputElement>("dbimport").onchange = async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
-    if (!confirm("Replace everything in this browser with the contents of " + f.name + "?")) return;
+    if (!confirm("Replace ALL data in this browser with the contents of " + f.name + "? The data that is here now is deleted. You cannot undo this. To keep it, press Cancel and save the database first.")) return;
     try {
       await store.importBytes(new Uint8Array(await f.arrayBuffer()));
       $("dbmsg").textContent = "Opened " + f.name + ".";
@@ -131,7 +131,7 @@ export function initData(store: Store): void {
     }
   };
   $("dbreset").onclick = async () => {
-    if (!confirm("Delete ALL data (rankings, race results, queue, season and registry texts) from this browser? Save a copy first if you may need it.")) return;
+    if (!confirm("Delete ALL data from this browser: rankings, race results, queue, season, race registry, names, joins, links and layout? You cannot undo this. Only a saved database file brings the data back. To save one, press Cancel first.")) return;
     await store.reset();
     $("dbmsg").textContent = "Everything was deleted.";
     info();
@@ -158,7 +158,7 @@ export function initData(store: Store): void {
     const bytes = makePublicCopy(SQL, store.db, "Made from the collector's own database, with its joins, names and links.");
     download("kinderkopjedb-public.sqlite", bytes, "application/vnd.sqlite3");
     $("pubmsg").textContent =
-      "Saved: " + describe(publicInfo(openDatabase(SQL, bytes))) + " Put the file at data/public/kinderkopjedb-public.sqlite in the project and publish; saved texts, the queue and contributor names are not in it.";
+      "Saved: " + describe(publicInfo(openDatabase(SQL, bytes))) + " To publish it, put the file at data/public/kinderkopjedb-public.sqlite in the project. Your saved texts, the queue of races and the names of contributors are not in it.";
   };
   // is a beta file published on this site?
   void (async () => {
@@ -194,15 +194,15 @@ export function initData(store: Store): void {
   const which = $("sqlwhich");
   $("pubload").onclick = async () => {
     const msg = $("pubmsg");
-    msg.textContent = "Loading the public dataset ...";
+    msg.textContent = "Loading the public beta database ...";
     try {
       const res = await fetch("kinderkopjedb-public.sqlite");
-      if (!res.ok) throw new Error(res.status === 404 ? "no public dataset has been published on this site yet" : "HTTP " + res.status);
+      if (!res.ok) throw new Error(res.status === 404 ? "no public beta database is published on this site yet" : "HTTP " + res.status);
       const SQL = await initSqlJs();
       publicDb = openDatabase(SQL, new Uint8Array(await res.arrayBuffer()));
       const n = Number(publicDb.exec("SELECT COUNT(*) FROM result_row")[0]!.values[0]![0]);
-      msg.textContent = "Loaded: " + n + " result rows. The SQL box below now asks the public dataset. " + (publicCredits(publicDb) ?? "");
-      which.textContent = "the public dataset (reload the page to go back to my database)";
+      msg.textContent = "Loaded: " + n + " result rows. The SQL box below now asks the public beta database. " + (publicCredits(publicDb) ?? "");
+      which.textContent = "the public beta database (reload the page to go back to my database)";
       $("sqlbox").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
       publicDb = undefined;

@@ -14,16 +14,17 @@
 <nav><a href="index.html">Intro</a><a href="threads.html">Threads</a><a class="active" href="teams.html">Teams and points</a><a href="races.html">Races</a><a href="collect.html">Collect</a><a href="data.html">Data</a></nav>
 <div id="appstatus" class="warn"></div>
 <fieldset>
-  <legend class="mut">Compare teams' UCI World Ranking points across seasons, and month by month against last year. Teams are matched by UCI's own team id, so renamed teams stay one line.</legend>
-  <p class="mut" style="margin:4px 0">
-    <b>1.</b> Drag this link to your bookmarks bar: <a id="bookmarklet" class="btn" href="__BOOKMARKLET_HREF__">Capture UCI table</a>
-    <b>2.</b> Open <a href="https://dataride.uci.ch/iframe/Rankings/10/" target="_blank" rel="noopener">the DataRide rankings page</a> (the UCI World Ranking, road), choose <em>Men Elite</em> or <em>Women Elite</em> under Category and then the <em>team</em> ranking, pick the season and date with the page's own dropdowns, and press the bookmark on every page of the table (40 teams per page). It copies only what is on screen and makes no requests. A finished season is best taken once, dated after its last race.
-    <b>3.</b> Press <em>Download collection</em> in its box, then open that file here.
-  </p>
+  <legend class="mut">Compare the UCI World Ranking points of teams between seasons, and month by month against last year. A team that changes its name stays one line, because the UCI team id stays the same.</legend>
+  <ol class="steps">
+    <li>Drag this link to your bookmarks bar: <a id="bookmarklet" class="btn" href="__BOOKMARKLET_HREF__">Capture UCI table</a></li>
+    <li>Open <a href="https://dataride.uci.ch/iframe/Rankings/10/" target="_blank" rel="noopener">the DataRide rankings page</a> (the UCI World Ranking, road). Under Category, choose <em>Men Elite</em> or <em>Women Elite</em>. Then open the <em>team</em> ranking.</li>
+    <li>Choose the season and the date with the lists on that page. For a finished season, choose a date after its last race.</li>
+    <li>Press the bookmark on each page of the table (40 teams on a page). It reads only what is on the screen and sends no requests.</li>
+    <li>Press <b>Download collection</b> in the box of the bookmark. Then open that file here.</li>
+  </ol>
   <div class="row">
     <label class="btn">Open captured file(s)<input id="capturefile" type="file" accept=".json,application/json" multiple hidden></label>
-    <button id="cubeclear">Clear rankings and results</button>
-    <button id="cubelevels" title="For the category chosen below. Fetches the WorldTeam and ProTeam lists of each captured season from Wikipedia, one request at a time; what Wikipedia has no list for (men's ProTeams of 2023 and 2024, women's WorldTeams of 2021, women's ProTeams) comes from Wikidata">Look up team levels (Wikipedia, Wikidata)</button>
+    <button id="cubelevels" title="Gets the WorldTeams and ProTeams of each captured season, for the category chosen below. The lists come from Wikipedia. If Wikipedia has no list, they come from Wikidata.">Look up team levels (Wikipedia, Wikidata)</button>
   </div>
   <div id="cubemsg" class="mut" style="margin:6px 0"></div>
   <div class="row">
@@ -31,13 +32,18 @@
     <label>Year <input id="cubeyear" type="number" style="width:80px"></label>
     <label>As of <input id="cubecutoff" type="date"></label>
     <label>Top teams <input id="cubetop" type="number" value="20" style="width:70px"></label>
-    <label title="Needs the team levels lookup"><input id="cubelevelonly" type="checkbox" checked> Only WorldTeams and ProTeams</label>
-    <label title="Seasons still being raced are partial (data/cube/seasons.yaml)"><input id="cubeopen" type="checkbox"> Include unfinished seasons</label>
-    <label title="Lotto + Intermarché-Wanty before 2026 (see data/cube/team-lineage.yaml)"><input id="cubecombine" type="checkbox" checked> Combine merged teams for earlier seasons</label>
+    <label title="First press Look up team levels"><input id="cubelevelonly" type="checkbox" checked> Only WorldTeams and ProTeams</label>
+    <label title="A season that is still being raced has only part of its points"><input id="cubeopen" type="checkbox"> Include unfinished seasons</label>
+    <label title="Adds the points of Lotto and Intermarché-Wanty together for the seasons before 2026"><input id="cubecombine" type="checkbox" checked> Combine merged teams for earlier seasons</label>
   </div>
   <div id="cubeout"></div>
 </fieldset>
-<p class="mut" style="text-align:center">Everything is kept in the shared database (see the Data page). <span>__VERSION__</span></p>
+<fieldset>
+  <legend class="mut">Delete the captured data</legend>
+  <p class="warn"><b>&#9888;&#65038; Warning:</b> First save a copy on the <a href="data.html">Data</a> page. This button deletes all team rankings and team levels, all race results and the queue of the Collect page. You cannot undo it. It keeps your season, race registry, race names, joins and links.</p>
+  <div class="row"><button id="cubeclear">Clear rankings and results</button></div>
+</fieldset>
+<p class="mut" style="text-align:center">Your data is only in this browser. To save a copy, open the <a href="data.html">Data</a> page. <span>__VERSION__</span></p>
 </main>
 <script src="app.js?v=__BUILD__"></script>
 <script>RT.start("teams")</script>

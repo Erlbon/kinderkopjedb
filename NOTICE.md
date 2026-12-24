@@ -19,9 +19,10 @@ The code of this repository is under the MIT licence (see `LICENSE`). The files 
 
 ## Data the tool reads
 
-The tool itself ships no UCI or Wikipedia data. When you use it, it reads pages that you open yourself (UCI DataRide
-and uci.org race pages, saved or captured in your own browser) and, on request, Wikipedia and Wikidata through their
-public APIs. That data belongs to its owners: UCI for rankings, calendars and results, Wikipedia/Wikidata for their
+The public beta database (`data/public/kinderkopjedb-public.sqlite`), which is published with the site, holds race
+results from UCI DataRide. The file carries its own credits. When you use the tool, it reads pages that you open yourself
+(UCI DataRide, captured in your own browser), the calendar file that you export from uci.org and, on request, Wikipedia
+and Wikidata through their public APIs. That data belongs to its owners: UCI for rankings, calendars and results, Wikipedia/Wikidata for their
 content (Wikidata is CC0; Wikipedia text is CC BY-SA). Please follow their terms when you publish what you collect,
 and credit the source.
 

@@ -320,7 +320,7 @@ import {
     });
     btn("Clear collection", function () {
       cancelCountdown();
-      if (confirm("Delete everything captured so far?")) {
+      if (confirm("Delete the collection of this bookmark? You cannot undo this. Files that you downloaded and data that you opened in KinderkopjeDB stay.")) {
         clearCollection();
         localStorage.removeItem(SKIP_STORE);
         overlay("Collection cleared.", load(), false);

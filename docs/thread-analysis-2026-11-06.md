@@ -1,6 +1,6 @@
 # Race-thread analysis, 2026-11-06 (92 r/peloton threads)
 
-What the old r/peloton race threads have in common, what changes from year to year and from stage to stage, and what the thread builder could fill in by itself. Nothing in the builder was changed for this review; the answers go on the decision page (one card per proposal, Yes / No / Later).
+What the old r/peloton race threads have in common, what changes from year to year and from stage to stage, and what the thread builder could fill in by itself. Nothing in the builder was changed for this review; the decisions are at the end.
 
 **How it was checked.** The Devvit thread finder (`apps/devvit`) searched r/peloton for 12 editions (Strade Bianche, Ronde van Vlaanderen, Paris-Nice, Tour de France, 2023-2025) and returned 92 threads with their markdown: 85 stage and one-day threads, 3 team presentations, 4 rest days. Each body was read with the existing importer (`parseOldThread`, `src/core/thread-import.ts`), and every link (1,362 in all) was grouped by race, row and address, with the year, date and stage number swapped for tokens so a link that only changes its year counts as one pattern. The stage tables were read the same way. All 92 were posted by PelotonMod, on race day at 07:00-10:00 UTC.
 
@@ -36,7 +36,7 @@ What the old r/peloton race threads have in common, what changes from year to ye
 - **What:** every Tour stage thread links the edition's own r/peloton posts: Pre-Race Thread, Cheat Notes, Pet Predictions, Adopt-a-Rider, RFL & SRFL, SWL, TFTPT (7 links, the same in all 21 stage threads of a year). They are typed in by hand today.
 - **Why:** these are posts in the same subreddit, a few days before the start: exactly what the Devvit finder can search for.
 - **Fix:** the finder also looks for "Pre-race thread", "Cheat notes", "Stage Winners League", "RFL" etc. with the race name in the week before the start, and offers them as the content row.
-- **Effort:** medium. **Recommendation:** Later (after cards 1-3; the list of game names needs your knowledge).
+- **Effort:** medium. **Recommendation:** Later (after cards 1-3; the list of game names is not complete).
 
 ## 2. What the builder writes
 

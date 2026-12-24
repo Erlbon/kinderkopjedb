@@ -121,7 +121,7 @@ export function initCollect(store: Store, options: FinderOptions = {}): void {
     const results = cube().raceResults?.length ?? 0;
     $("queuemsg").textContent = editions.length
       ? done + " of " + editions.length + " editions finished, " + races.length + " races, " + results + " races with results in the database."
-      : "No races in the queue yet: capture the DataRide competition list (step 2 above), one page at a time, for each year.";
+      : "No races in the queue yet. Capture the DataRide competition list of each year (steps 1 to 4 above).";
     const onlyMissing = $<HTMLInputElement>("queuemissing").checked;
     const unfinished = (r: (typeof races)[number]) => Object.values(r.editions).filter((e) => !finished(e)).length;
     let rows = onlyMissing ? races.filter((r) => unfinished(r) > 0) : races;

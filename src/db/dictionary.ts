@@ -150,13 +150,13 @@ export const DICTIONARY: TableDoc[] = [
   {
     name: "race_link",
     kind: "table",
-    summary: "Where each race lives on the web: official site, Wikipedia, social media and FirstCycling.",
+    summary: "The web pages of each race: official site, Wikipedia, social media and FirstCycling.",
     columns: [
       { name: "race_id", meaning: "Which race: race.race_id." },
       { name: "kind", meaning: "website, wikipedia, wikidata, x, instagram, facebook, youtube, tiktok, firstcycling or other." },
       { name: "label", meaning: "The name to show for the link, for example Instagram." },
       { name: "url", meaning: "The address." },
-      { name: "source", meaning: "Where it came from: registry (the race registry of the Threads tab), wikidata (a match you checked) or manual (typed in)." },
+      { name: "source", meaning: "Where it came from: registry (the race registry of the Threads page), wikidata (a match you checked) or manual (typed in)." },
     ],
     links: "race_id -> race.race_id",
     example: { title: "The links of every race that has any", sql: "SELECT r.name, l.label, l.url FROM race_link l JOIN race r ON r.race_id = l.race_id ORDER BY r.name, l.kind" },
@@ -210,7 +210,7 @@ export const DICTIONARY: TableDoc[] = [
     kind: "table",
     summary: "Texts and settings you edit on the pages, stored with the data.",
     columns: [
-      { name: "key", meaning: "The name: season (YAML), registry (YAML), layout (JSON), sharenote and a few more." },
+      { name: "key", meaning: "The name: season (YAML), registry (YAML), layout (JSON) and a few more." },
       { name: "value", meaning: "The text." },
     ],
     example: { title: "What is saved", sql: "SELECT key, LENGTH(value) AS characters FROM kv ORDER BY key" },
@@ -228,7 +228,7 @@ export const DICTIONARY: TableDoc[] = [
   {
     name: "v_team_points",
     kind: "view",
-    summary: "team_rank with the season and date of its ranking: the easy way to ask about team points.",
+    summary: "team_rank with the season and date of its ranking. Start here for questions about team points.",
     columns: [
       { name: "season", meaning: "The season." },
       { name: "date", meaning: "The ranking date." },
@@ -246,7 +246,7 @@ export const DICTIONARY: TableDoc[] = [
   {
     name: "v_results",
     kind: "view",
-    summary: "Every point-scoring result with its race, in one table: the easy way to ask about riders and results.",
+    summary: "Every point-scoring result with its race, in one table. Start here for questions about riders and results.",
     columns: [
       { name: "uci_id", meaning: "UCI's number for the race edition." },
       { name: "year", meaning: "The year." },
@@ -321,7 +321,7 @@ export function dictionaryHtml(docs: TableDoc[] = DICTIONARY, version = ""): str
     "<body>",
     "<main>",
     "<h1>KinderkopjeDB data: tables and fields</h1>",
-    '<p class="mut">What is in the KinderkopjeDB database (SQLite)' + (version ? ", " + esc(version) : "") + ". Open the Data page of the tool to ask it questions in SQL (read only). The two views, <code>v_team_points</code> and <code>v_results</code>, are the easy way in.</p>",
+    '<p class="mut">What is in the KinderkopjeDB database (SQLite)' + (version ? ", " + esc(version) : "") + ". Open the Data page of the tool to ask it questions in SQL (read only). Start with the two views, <code>v_team_points</code> and <code>v_results</code>.</p>",
     '<p class="mut">Rankings, calendars and results come from the Union Cycliste Internationale (UCI): uci.org and DataRide. Team levels come from Wikipedia (CC BY-SA 4.0).</p>',
     "<ul>",
   );

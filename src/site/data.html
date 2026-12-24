@@ -16,10 +16,14 @@
 
 <h2>Database</h2>
 <fieldset>
-  <legend class="mut">All pages share one SQLite database, kept in this browser. Save it as a .sqlite file to keep a copy or pass it on; it opens in any SQLite tool.</legend>
+  <legend class="mut">All pages use one SQLite database in this browser. Save it as a .sqlite file to keep a copy or to give it to another person. Any SQLite program can open the file.</legend>
+  <p class="warn"><b>&#9888;&#65038; Warning:</b> Save a copy often. This browser has the only copy of your data. If you clear the data of this site, or use a private window, the data is gone.</p>
   <div id="dbinfo" class="mut"></div>
   <div class="row" style="margin-top:8px">
     <button id="dbexport">Save database (.sqlite)</button>
+  </div>
+  <p class="warn"><b>&#9888;&#65038; Warning:</b> Press <b>Save database (.sqlite)</b> before you use the two buttons below. <b>Open database</b> replaces all the data in this browser with the file. <b>Delete all data</b> deletes it. You cannot undo this: only a saved file brings the data back. Open only files that KinderkopjeDB saved. A database of another program also replaces your data.</p>
+  <div class="row" style="margin-top:8px">
     <label class="btn">Open database (.sqlite)<input id="dbimport" type="file" accept=".sqlite,.db,application/vnd.sqlite3,application/octet-stream" hidden></label>
     <button id="dbreset">Delete all data</button>
   </div>
@@ -28,29 +32,30 @@
 
 <h2>Tables and fields</h2>
 <fieldset>
-  <legend class="mut">What is in the database. The two views (v_team_points, v_results) are the easy way in. Open a table to see its fields and what they mean; the buttons ask a first question of it below.</legend>
+  <legend class="mut">What is in the database. Start with the two views, v_team_points and v_results. Open a table to see its fields and what they mean. The buttons put an example question in the SQL box below and run it.</legend>
   <div class="row"><button id="dictmd">Copy this overview as Markdown</button><span class="mut">Download it:</span> <a href="kinderkopjedb-data-overview.html">HTML page</a> <a href="kinderkopjedb-data-overview.md">Markdown</a> <a href="kinderkopjedb-data-overview.json">JSON</a></div>
   <div id="dict" style="margin-top:8px"></div>
 </fieldset>
 
 <h2>Public beta database</h2>
 <fieldset>
-  <legend class="mut">A SQLite file anyone can download and open in any SQLite tool: the rankings and the point-scoring results collected so far, with races (internal and external names), links, countries and continents. It holds names, nations, rider ages, places, points, team names, race names, race links and race facts: no layout, no photos. This is a <b>beta</b>: not every race is in it yet.</legend>
+  <legend class="mut">A SQLite file that anyone can download and open in any SQLite program. It holds the race results that score UCI points, with the riders, their nation, age and team. It also has the names and links of the races, and the countries. This is a <b>beta</b>: it does not have every race yet.</legend>
   <div id="pubstatus" style="margin:2px 0 8px">Looking for the published file ...</div>
   <div class="row">
     <a id="publink" class="btn" href="kinderkopjedb-public.sqlite" download="kinderkopjedb-beta.sqlite">Download the beta database (.sqlite)</a>
     <button id="pubload">Search it here</button>
   </div>
   <div class="row" style="margin-top:8px">
-    <button id="pubsave" title="Strips saved texts, the queue and contributor names">Save a beta file from my own data (.sqlite)</button>
-    <span class="mut">For whoever publishes the beta: it builds the file from the data in this browser, with its joins, names and links.</span>
+    <button id="pubsave" title="Leaves out your saved texts, the queue of races and the names of contributors">Save a beta file from my own data (.sqlite)</button>
+    <span class="mut">Only for the person who publishes the beta. It makes the file from the data in this browser, with the joins, names and links.</span>
   </div>
+  <p class="mut">To look at the beta file, press <b>Search it here</b>. Do not open it with <b>Open database</b>: that replaces your own data.</p>
   <div id="pubmsg" class="mut" style="margin-top:6px"></div>
 </fieldset>
 
 <h2>Ask the data (SQL, read only)</h2>
 <fieldset>
-  <legend class="mut">Write a SELECT, or use a button above or one of these. Nothing here can change the data.</legend>
+  <legend class="mut">Write a SELECT question, or press an example below and then <b>Run</b>. Nothing here can change the data.</legend>
   <div id="sqltarget" class="mut" style="margin-bottom:6px">Asking: <strong id="sqlwhich">my database</strong></div>
   <div id="sqlexamples"></div>
   <textarea id="sqlbox" spellcheck="false" style="min-height:90px" placeholder="SELECT ..."></textarea>

@@ -1,4 +1,4 @@
-// Builds the site into dist/: four pages that share app.js (with SQLite inside) and app.css.
+// Builds the site into dist/: six pages; five share app.js (with SQLite inside) and app.css.
 import { build, buildSync } from "esbuild";
 import { execSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -68,8 +68,17 @@ writeFileSync(
   [
     "KinderkopjeDB " + version,
     "",
-    "Run:  node serve.mjs   (or double-click start.cmd). Then open http://localhost:8765 in your browser.",
-    "The pages keep their data in a SQLite database in your browser; save a copy from the Data page.",
+    "To run it on your own computer:",
+    "1. Install Node.js (https://nodejs.org).",
+    "2. On Windows, double-click start.cmd. On other systems, run in this folder: node serve.mjs",
+    "3. Open http://localhost:8765 in your browser. Do not open the .html files directly.",
+    "4. To stop, press Ctrl+C in the window of the server.",
+    "",
+    "WARNING: Save your data often. It is only in your browser, not in this folder.",
+    "Open the Data page and press Save database (.sqlite). If you clear the data of the browser, only that file brings your data back.",
+    "This address and the online site have separate data. To move data, save the database in one and open it in the other.",
+    "",
+    "Guides, questions and bugs: https://github.com/Erlbon/kinderkopjedb",
     "",
   ].join("\n"),
 );
