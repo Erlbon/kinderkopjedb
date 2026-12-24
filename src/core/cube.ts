@@ -27,6 +27,7 @@ export interface CaptureRow {
 export interface CaptureSnapshot {
   key: string;
   rankingTypeId: number | null;
+  categoryId: number | null;
   season: string;
   date: string; // ISO yyyy-mm-dd
   momentId: number | null;
@@ -105,6 +106,7 @@ export interface TeamPoint {
 
 export interface TeamSnapshot {
   date: string; // ISO
+  category?: Category; // men's elite when absent, as for the races
   season: number;
   momentId: number | null;
   complete: boolean; // every team of the ranking was captured
@@ -134,8 +136,10 @@ export interface ImportReport {
 }
 
 const TEAM_RANKING = 2;
+/** DataRide's category numbers of the two rankings that are kept. */
+const RANKING_CATEGORIES: Record<number, Category> = { 22: "ME", 23: "WE" };
 
-/** Merge a capture file into the cube. Same date again = replaced (newer capture wins). */
+/** Merge a capture file into the cube. Same date and category again = replaced (newer capture wins). */
 export function addCapture(cube: Cube, file: CaptureFile): ImportReport {
   const report: ImportReport = { added: 0, replaced: 0, races: 0, skipped: [] };
   const hasData = (a: unknown) => Array.isArray(a);
@@ -182,6 +186,11 @@ export function addCapture(cube: Cube, file: CaptureFile): ImportReport {
       report.skipped.push((s.season || "?") + ": no date (pick the date on the page and capture again)");
       continue;
     }
+    const category = RANKING_CATEGORIES[s.categoryId ?? 0];
+    if (!category) {
+      report.skipped.push((s.season || "?") + " " + s.date + ": not the men's or women's elite ranking");
+      continue;
+    }
     const teams: TeamPoint[] = [];
     for (const r of s.rows) {
       if (r.objectId === null || Number.isNaN(r.points)) continue;
@@ -189,12 +198,13 @@ export function addCapture(cube: Cube, file: CaptureFile): ImportReport {
     }
     const snap: TeamSnapshot = {
       date: s.date,
+      category,
       season: Number(s.season) || Number(s.date.slice(0, 4)),
       momentId: s.momentId,
       complete: !!s.complete,
       teams,
     };
-    const i = cube.teamSnapshots.findIndex((x) => x.date === snap.date);
+    const i = cube.teamSnapshots.findIndex((x) => x.date === snap.date && (x.category ?? "ME") === category);
     if (i >= 0) {
       cube.teamSnapshots[i] = snap;
       report.replaced++;
@@ -383,6 +393,14 @@ export function queueStatus(cube: Cube): QueueLine[] {
     }
     return line;
   });
+}
+
+/**
+ * The team rankings of one category. Men's and women's teams share UCI codes and ranking dates, so every table and
+ * the levels lookup work on one category at a time. Levels are only looked up for men's teams.
+ */
+export function ofCategory(cube: Cube, category: Category): Cube {
+  return { levels: category === "ME" ? cube.levels : undefined, teamSnapshots: cube.teamSnapshots.filter((s) => (s.category ?? "ME") === category) };
 }
 
 /** Seasons that are still being raced (data/cube/seasons.yaml). */

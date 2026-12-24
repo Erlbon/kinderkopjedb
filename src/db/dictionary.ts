@@ -23,16 +23,17 @@ export const DICTIONARY: TableDoc[] = [
   {
     name: "team_snapshot",
     kind: "table",
-    summary: "One row per captured UCI World Ranking (team ranking) date.",
+    summary: "One row per captured UCI World Ranking (team ranking) date, men's and women's apart.",
     columns: [
       { name: "id", meaning: "Row number, used by team_rank." },
       { name: "season", meaning: "The season the ranking belongs to. UCI points start again at zero on 1 January." },
-      { name: "date", meaning: "The ranking date shown on DataRide, as yyyy-mm-dd. Unique." },
+      { name: "date", meaning: "The ranking date shown on DataRide, as yyyy-mm-dd. The men's and the women's ranking can have the same date." },
+      { name: "category", meaning: "ME = men's elite, WE = women's elite." },
       { name: "moment_id", meaning: "UCI's own number for this ranking snapshot." },
       { name: "complete", meaning: "1 if every team of the ranking was captured, 0 if only some pages were (the usual case: top 40)." },
     ],
     links: "team_rank.snapshot_id = team_snapshot.id",
-    example: { title: "Which ranking dates have been captured?", sql: "SELECT season, date, complete, (SELECT COUNT(*) FROM team_rank r WHERE r.snapshot_id = s.id) AS teams FROM team_snapshot s ORDER BY date" },
+    example: { title: "Which ranking dates have been captured?", sql: "SELECT category, season, date, complete, (SELECT COUNT(*) FROM team_rank r WHERE r.snapshot_id = s.id) AS teams FROM team_snapshot s ORDER BY category, date" },
   },
   {
     name: "team_rank",
@@ -48,12 +49,12 @@ export const DICTIONARY: TableDoc[] = [
       { name: "points", meaning: "UCI World Ranking points, season to date." },
     ],
     links: "snapshot_id -> team_snapshot.id; team_id also appears in team_level",
-    example: { title: "The top 10 of the newest captured ranking", sql: "SELECT rank, code, name, points FROM v_team_points WHERE date = (SELECT MAX(date) FROM team_snapshot) ORDER BY rank LIMIT 10" },
+    example: { title: "The top 10 of the newest captured men's ranking", sql: "SELECT rank, code, name, points FROM v_team_points WHERE category = 'ME' AND date = (SELECT MAX(date) FROM team_snapshot WHERE category = 'ME') ORDER BY rank LIMIT 10" },
   },
   {
     name: "team_level",
     kind: "table",
-    summary: "Which teams were WorldTeams or ProTeams in a season (from Wikipedia). Teams that are not listed are lower-level, mostly Continental.",
+    summary: "Which men's teams were WorldTeams or ProTeams in a season (from Wikipedia). Teams that are not listed are lower-level, mostly Continental.",
     columns: [
       { name: "season", meaning: "The season." },
       { name: "team_id", meaning: "UCI's team number, as in team_rank." },
@@ -237,6 +238,7 @@ export const DICTIONARY: TableDoc[] = [
       { name: "nation", meaning: "The team's nation." },
       { name: "rank", meaning: "Position on that date." },
       { name: "points", meaning: "UCI World Ranking points, season to date." },
+      { name: "category", meaning: "ME = men's elite, WE = women's elite." },
     ],
     links: "Group by team_id to follow one team through renames.",
     example: { title: "One team over the years (UAE has UCI team number 595)", sql: "SELECT season, date, code, name, rank, points FROM v_team_points WHERE team_id = 595 ORDER BY date" },

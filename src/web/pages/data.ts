@@ -7,7 +7,7 @@ import type { Store } from "../store";
 const EXAMPLES: [string, string][] = [
   [
     "Team points, latest ranking of each season",
-    "SELECT season, code, name, rank, points FROM v_team_points WHERE date IN (SELECT MAX(date) FROM team_snapshot GROUP BY season) ORDER BY season DESC, points DESC LIMIT 40",
+    "SELECT category, season, code, name, rank, points FROM v_team_points p WHERE date = (SELECT MAX(date) FROM team_snapshot s WHERE s.season = p.season AND s.category = p.category) ORDER BY category, season DESC, points DESC LIMIT 40",
   ],
   [
     "Top riders by points in the captured races",

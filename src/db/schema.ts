@@ -5,7 +5,7 @@ import type { Database } from "sql.js";
  * team ranking snapshots, race results, the capture queue, team levels and the settings texts.
  * Bump SCHEMA_VERSION and add a step to MIGRATIONS when a table changes.
  */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 const V1 = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -185,8 +185,30 @@ CREATE VIEW v_results AS
   LEFT JOIN race r ON r.race_id = q.race_id;
 `;
 
+// 8: men's and women's team rankings side by side: they can have the same date. SQLite cannot drop the UNIQUE on date,
+// so the table is made again; the rankings kept until now are the men's
+const V8 = `
+DROP VIEW v_team_points;
+CREATE TABLE team_snapshot_new (
+  id INTEGER PRIMARY KEY,
+  season INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  category TEXT NOT NULL,          -- ME = men's elite, WE = women's elite
+  moment_id INTEGER,
+  complete INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (date, category)
+);
+INSERT INTO team_snapshot_new(id, season, date, category, moment_id, complete)
+  SELECT id, season, date, 'ME', moment_id, complete FROM team_snapshot;
+DROP TABLE team_snapshot;
+ALTER TABLE team_snapshot_new RENAME TO team_snapshot;
+CREATE VIEW v_team_points AS
+  SELECT s.season, s.date, r.team_id, r.code, r.name, r.nation, r.rank, r.points, s.category
+  FROM team_rank r JOIN team_snapshot s ON s.id = r.snapshot_id;
+`;
+
 /** Step n creates schema version n from n-1. Exported so tests can build an old database. */
-export const MIGRATIONS: Record<number, string> = { 1: V1, 2: V2, 3: V3, 4: V4, 5: V5, 6: V6, 7: V7 };
+export const MIGRATIONS: Record<number, string> = { 1: V1, 2: V2, 3: V3, 4: V4, 5: V5, 6: V6, 7: V7, 8: V8 };
 
 export function schemaVersion(db: Database): number {
   const t = db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='meta'");

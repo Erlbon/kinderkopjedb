@@ -1,6 +1,7 @@
 import lineageYaml from "../../../data/cube/team-lineage.yaml";
 import seasonsYaml from "../../../data/cube/seasons.yaml";
 import {
+  CATEGORY_NAMES,
   beatenByLowerLevel,
   beatenMarkdown,
   combineMerged,
@@ -15,6 +16,7 @@ import {
   monthlyMarkdown,
   monthlyOverview,
   namesInOtherSeasons,
+  ofCategory,
   onlyWorldAndPro,
   parseLineage,
   parseOpenSeasons,
@@ -26,7 +28,7 @@ import {
   wikidataTeamList,
   withoutSeasons,
 } from "../../core";
-import type { ListedTeam, WikidataTeamStatus } from "../../core";
+import type { Category, Cube, ListedTeam, WikidataTeamStatus } from "../../core";
 import { importCaptureFiles } from "../capture-import";
 import { $, NL, copy, el } from "../dom";
 import type { Store } from "../store";
@@ -35,22 +37,29 @@ const lineage = parseLineage(lineageYaml);
 const openSeasons = parseOpenSeasons(seasonsYaml);
 
 export function initTeams(store: Store): void {
-  const cube = () => store.cube;
-  const seasons = (): number[] => [...new Set(cube().teamSnapshots.map((s) => s.season))].sort((a, b) => b - a);
+  const category = () => $<HTMLSelectElement>("cubecat").value as Category;
+  const seasonsOf = (cube: Cube): number[] => [...new Set(cube.teamSnapshots.map((s) => s.season))].sort((a, b) => b - a);
 
   function summary(): string {
-    const n = cube().teamSnapshots.length;
-    const races = cube().raceResults?.length ?? 0;
-    if (!n) return races ? races + " race results, no team rankings yet." : "No rankings yet. Capture them on UCI DataRide and open the file here.";
-    const bySeason = seasons().map((y) => y + ": " + cube().teamSnapshots.filter((s) => s.season === y).length);
-    const partial = cube().teamSnapshots.filter((s) => !s.complete).length;
-    return n + " team rankings (" + bySeason.join(", ") + ")" + (partial ? "; " + partial + " not complete (not every page was captured)" : "");
+    const races = store.cube.raceResults?.length ?? 0;
+    if (!store.cube.teamSnapshots.length) return races ? races + " race results, no team rankings yet." : "No rankings yet. Capture them on UCI DataRide and open the file here.";
+    return (["ME", "WE"] as const)
+      .map((c) => {
+        const cube = ofCategory(store.cube, c);
+        const bySeason = seasonsOf(cube).map((y) => y + ": " + cube.teamSnapshots.filter((s) => s.season === y).length);
+        const partial = cube.teamSnapshots.filter((s) => !s.complete).length;
+        return CATEGORY_NAMES[c] + ": " + (bySeason.length ? cube.teamSnapshots.length + " team rankings (" + bySeason.join(", ") + ")" : "no team rankings") + (partial ? ", " + partial + " not complete (not every page was captured)" : "");
+      })
+      .join("; ");
   }
 
   function refresh(): void {
     $("cubemsg").textContent = summary();
+    const men = category() === "ME";
+    $<HTMLButtonElement>("cubelevels").disabled = !men;
+    const cube = ofCategory(store.cube, category());
     const showOpen = $<HTMLInputElement>("cubeopen").checked;
-    const ys = seasons().filter((y) => showOpen || !openSeasons.includes(y));
+    const ys = seasonsOf(cube).filter((y) => showOpen || !openSeasons.includes(y));
     if (!ys.length) {
       $("cubeout").replaceChildren();
       return;
@@ -58,16 +67,16 @@ export function initTeams(store: Store): void {
     const yearInput = $<HTMLInputElement>("cubeyear");
     if (!yearInput.value || !ys.includes(Number(yearInput.value))) yearInput.value = String(ys[0]);
     const year = Number(yearInput.value);
-    const dates = cube().teamSnapshots.filter((s) => s.season === year).map((s) => s.date);
+    const dates = cube.teamSnapshots.filter((s) => s.season === year).map((s) => s.date);
     const cutoffInput = $<HTMLInputElement>("cubecutoff");
     if (!cutoffInput.value || cutoffInput.value.slice(0, 4) !== String(year)) cutoffInput.value = dates[dates.length - 1] ?? year + "-12-31";
     const top = Number($<HTMLInputElement>("cubetop").value) || 20;
 
     // Merged teams (Lotto + Intermarché-Wanty before 2026) are added together when the box is ticked.
-    const base = showOpen ? cube() : withoutSeasons(cube(), openSeasons);
-    const combine = $<HTMLInputElement>("cubecombine").checked;
+    const base = showOpen ? cube : withoutSeasons(cube, openSeasons);
+    const combine = men && $<HTMLInputElement>("cubecombine").checked;
     const merged = combine ? combineMerged(base, lineage) : base;
-    const anyLevels = ys.some((y) => hasLevels(cube(), y));
+    const anyLevels = ys.some((y) => hasLevels(cube, y));
     const view = anyLevels && $<HTMLInputElement>("cubelevelonly").checked ? onlyWorldAndPro(merged) : merged;
     const cmp = compareToLastYear(view, year, cutoffInput.value, { top });
     const monthly = monthlyOverview(view, year, { top });
@@ -82,7 +91,7 @@ export function initTeams(store: Store): void {
       ["Points earned per month against last year", monthlyMarkdown(monthly, year)],
     ];
     if (anyLevels) {
-      const results = ys.slice().sort((a, b) => a - b).filter((y) => hasLevels(cube(), y)).map((y) => ({ season: y, res: beatenByLowerLevel(base, y) }));
+      const results = ys.slice().sort((a, b) => a - b).filter((y) => hasLevels(cube, y)).map((y) => ({ season: y, res: beatenByLowerLevel(base, y) }));
       blocks.unshift(["WorldTeams and ProTeams beaten by lower-level teams", beatenMarkdown(results)]);
     }
     const out = $("cubeout");
@@ -106,12 +115,13 @@ export function initTeams(store: Store): void {
     await store.saveCube();
     refresh();
   };
-  for (const id of ["cubeyear", "cubecutoff", "cubetop", "cubecombine", "cubeopen", "cubelevelonly"]) $(id).onchange = refresh;
+  for (const id of ["cubecat", "cubeyear", "cubecutoff", "cubetop", "cubecombine", "cubeopen", "cubelevelonly"]) $(id).onchange = refresh;
 
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   $("cubelevels").onclick = async () => {
     const msg = $("cubemsg");
-    const years = seasons().filter((y) => !hasLevels(cube(), y));
+    const cube = ofCategory(store.cube, "ME"); // the button is off for women's teams
+    const years = seasonsOf(cube).filter((y) => !hasLevels(cube, y));
     if (!years.length) {
       msg.textContent = "Team levels are already loaded for every season in the cube.";
       return;
@@ -125,7 +135,7 @@ export function initTeams(store: Store): void {
         await sleep(1200); // one request at a time, with a pause: Wikipedia limits bursts
         msg.textContent = "Fetching " + y + " ...";
         try {
-          const snap = cube().teamSnapshots.filter((s) => s.season === y).sort((a, b) => b.date.localeCompare(a.date))[0]!;
+          const snap = cube.teamSnapshots.filter((s) => s.season === y).sort((a, b) => b.date.localeCompare(a.date))[0]!;
           const wtIdx = wtSections.find((s) => s.line === String(y))?.index;
           let wtList = wtIdx ? parseTeamList(await fetchSection("UCI WorldTeam", wtIdx)) : [];
           await sleep(1200);
@@ -147,7 +157,7 @@ export function initTeams(store: Store): void {
             ptList = wikidataTeamList(wikidata, "PT", y);
             fromWikidata.push("ProTeams from Wikidata (Wikipedia: " + ptWhy + ")");
           }
-          const others = namesInOtherSeasons(cube(), snap);
+          const others = namesInOtherSeasons(cube, snap);
           let { levels, unmatched } = seasonLevels(wtList, ptList, snap.teams, others);
           // a list may still carry a team's old code (FOR for Euskaltel–Euskadi): ask Wikipedia for the name behind each code not found and match that
           const named = new Map<string, string>();
@@ -161,7 +171,7 @@ export function initTeams(store: Store): void {
             const withName = (l: ListedTeam): ListedTeam => (named.has(l.code) ? { ...l, name: named.get(l.code) } : l);
             ({ levels, unmatched } = seasonLevels(wtList.map(withName), ptList.map(withName), snap.teams, others));
           }
-          setLevels(cube(), y, levels);
+          setLevels(store.cube, y, levels);
           const byName = [...named].filter(([code]) => !unmatched.some((u) => u.code === code)).map(([code, name]) => code + " = " + name);
           const lost = unmatched.map((t) => t.name ?? t.code);
           lines.push(

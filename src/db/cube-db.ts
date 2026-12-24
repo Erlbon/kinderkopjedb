@@ -29,10 +29,10 @@ export function saveCube(db: Database, cube: Cube): void {
   try {
     db.exec("DELETE FROM result_row; DELETE FROM classification; DELETE FROM race_result; DELETE FROM queue_event; DELETE FROM queue_race; DELETE FROM team_level; DELETE FROM team_rank; DELETE FROM team_snapshot;");
 
-    const snap = db.prepare("INSERT INTO team_snapshot(season, date, moment_id, complete) VALUES (?,?,?,?)");
+    const snap = db.prepare("INSERT INTO team_snapshot(season, date, category, moment_id, complete) VALUES (?,?,?,?,?)");
     const rank = db.prepare("INSERT INTO team_rank(snapshot_id, team_id, code, name, nation, rank, points) VALUES (?,?,?,?,?,?,?)");
     for (const s of cube.teamSnapshots) {
-      snap.run([s.season, s.date, s.momentId, s.complete ? 1 : 0]);
+      snap.run([s.season, s.date, s.category ?? "ME", s.momentId, s.complete ? 1 : 0]);
       const id = Number(db.exec("SELECT last_insert_rowid()")[0]!.values[0]![0]);
       for (const t of s.teams) rank.run([id, t.teamId, t.code, t.name, t.nation, t.rank, t.points]);
     }
@@ -144,11 +144,12 @@ export function writeRaces(db: Database, cube: Cube): void {
 export function loadCube(db: Database): Cube {
   const cube: Cube = { teamSnapshots: [] };
 
-  const snaps = all(db, "SELECT id, season, date, moment_id, complete FROM team_snapshot ORDER BY date");
+  const snaps = all(db, "SELECT id, season, date, category, moment_id, complete FROM team_snapshot ORDER BY date, category");
   for (const s of snaps) {
     const teams = all(db, "SELECT team_id, code, name, nation, rank, points FROM team_rank WHERE snapshot_id = ? ORDER BY rank", [s.id as number]);
     const snap: TeamSnapshot = {
       date: s.date as string,
+      category: s.category as Category,
       season: s.season as number,
       momentId: (s.moment_id as number | null) ?? null,
       complete: !!s.complete,
