@@ -109,7 +109,7 @@ export function initTeams(store: Store): void {
     $("cubemsg").textContent = lines.join(" | ") + " | " + summary();
   };
   $("cubeclear").onclick = async () => {
-    if (!confirm("Delete all captured team rankings and race results from the database?")) return;
+    if (!confirm("Delete all captured team rankings and team levels, all race results and the queue of races from this browser? You cannot undo this. Only a saved database file or your captured files bring the data back. To save the database, press Cancel and open the Data page. Your season, race registry, race names, joins and links stay.")) return;
     store.cube = emptyCube();
     await store.saveCube();
     refresh();
@@ -124,7 +124,7 @@ export function initTeams(store: Store): void {
     const cube = ofCategory(store.cube, chosen);
     const years = seasonsOf(cube).filter((y) => !hasLevels(cube, y));
     if (!years.length) {
-      msg.textContent = CATEGORY_NAMES[chosen] + ": team levels are already loaded for every season in the cube.";
+      msg.textContent = CATEGORY_NAMES[chosen] + ": the team levels of every captured season are already here.";
       return;
     }
     const lines: string[] = [];

@@ -1,7 +1,7 @@
 import type { Database } from "sql.js";
 import initSqlJs from "sql.js/dist/sql-wasm-inline.js";
 import type { Cube } from "../core";
-import { deleteKv, getKv, loadCube, openDatabase, saveCube, setKv, writeRaces } from "../db";
+import { deleteKv, getKv, loadCube, openDatabase, openDatabaseFile, saveCube, setKv, writeRaces } from "../db";
 
 /**
  * The shared store of all pages: one SQLite database kept in the browser (IndexedDB) and exchanged as a
@@ -142,13 +142,14 @@ export async function openStore(): Promise<Store> {
       return bytes;
     },
     async importBytes(bytes) {
-      const next = openDatabase(SQL, bytes); // throws on a foreign or newer file
+      const next = openDatabaseFile(SQL, bytes); // throws on a foreign or newer file
       db = next;
       cube = loadCube(db);
       await persist();
     },
     async reset() {
       db = openDatabase(SQL);
+      setKv(db, "migrated_localstorage", "1"); // or the data of the old one-page version comes back at the next visit
       cube = loadCube(db);
       await persist();
     },

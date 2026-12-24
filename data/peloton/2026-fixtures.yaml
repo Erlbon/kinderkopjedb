@@ -1,5 +1,5 @@
-# Test fixtures: two real 2026 r/peloton threads re-expressed as data.
-# This is NOT the 2026 season; use a drafted season (iCal import) for that.
+# Example: two real r/peloton threads of 2026, written as data (the tests use them too).
+# This is not the 2026 season. To start your own season, open a calendar in part 1.
 season: 2026
 races:
   - race: strade-bianche-me

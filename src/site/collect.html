@@ -11,18 +11,34 @@
 <main>
 <header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span></a></header>
 <h1>Collect race results</h1>
-<p class="mut" style="margin:0 0 8px">Gathering and cleaning: capture results from DataRide, join races that changed name, set race names and find race links. To read what has been collected, see <a href="races.html">Races</a>.</p>
+<p class="mut" style="margin:0 0 8px">Capture results from DataRide, join races that changed their name, set race names and find race links. To read the collected data, open <a href="races.html">Races</a>.</p>
 <nav><a href="index.html">Intro</a><a href="threads.html">Threads</a><a href="teams.html">Teams and points</a><a href="races.html">Races</a><a class="active" href="collect.html">Collect</a><a href="data.html">Data</a></nav>
 <div id="appstatus" class="warn"></div>
 <fieldset>
-  <legend class="mut">Capture the point-scoring results of each race from DataRide (UCI's results site), one race at a time across the years. Every capture keeps only the rows that score points.</legend>
-  <p class="mut" style="margin:4px 0">
-    <b>1.</b> Drag this link to your bookmarks bar: <a id="bookmarkletrace" class="btn" href="__BOOKMARKLET_RACE_HREF__">Capture UCI race</a>
-    <b>2.</b> Open <a href="https://dataride.uci.ch/iframe/Results/10/" target="_blank" rel="noopener">the DataRide competition list</a>, pick a season and a category (Men Elite, Women Elite) with the page's own filters and press the bookmark. It pages through the whole list by itself and fills the queue with every race, its class and its dates; the editions of a race are lined up by name across the years.
-    <b>3.</b> Open a race from the queue (it opens the competition page) and press the bookmark: it opens every closed stage row and notes the race's events. Then open each event that gives points (the General Classification, each <em>Stage Classification</em>; not the points or youth rankings) and press the bookmark again: it reads the table and goes on to the next page of the table while every row scored. After each page it opens the next missing one by itself after 5 seconds (<em>Stay here</em> stops that, <em>Open the next page</em> goes on), so you only press the bookmark once per page. The collection is kept in your browser's database for dataride.uci.ch, which has room for a whole season. The bookmark stays in the race: when a race is done, open the next one from the queue below yourself. <em>Get everything for this race</em> reads all of a race's missing pages in one go, one page at a time with a pause.
-    <b>Next season:</b> the UCI calendar export (uci.org, Calendar, Road, Export as .xlsx) can be opened here too. Its elite races go into the queue with their dates and class; when you capture that season's DataRide list, each DataRide competition takes the place of its calendar line.
-    <b>4.</b> Press <em>Download collection</em> in the bookmark's box, and open the file here. The bookmark clicks only the page's own buttons, one at a time with a pause, and has a Stop button; it never calls DataRide's data service itself.
-  </p>
+  <legend class="mut">Capture the results of each race from DataRide, the results site of the UCI. Only the rows that score UCI points are kept.</legend>
+  <p><b>First, fill the queue (the list of races below):</b></p>
+  <ol class="steps">
+    <li>Drag this link to your bookmarks bar: <a id="bookmarkletrace" class="btn" href="__BOOKMARKLET_RACE_HREF__">Capture UCI race</a></li>
+    <li>Open <a href="https://dataride.uci.ch/iframe/Results/10/" target="_blank" rel="noopener">the DataRide competition list</a>. Choose a season and a category (Men Elite or Women Elite) with the filters on that page.</li>
+    <li>Press the bookmark. It reads all pages of the list. Then press <b>Download collection</b> in the box of the bookmark.</li>
+    <li>Press <b>Open captured files</b> below and choose that file. The queue shows each race, with its class and dates.</li>
+  </ol>
+  <p><b>Then, capture a race:</b></p>
+  <ol class="steps" start="5">
+    <li>In the queue, click the link of a race under a year. Its DataRide page opens. Press the bookmark there. It opens the closed rows and finds the events of the race.</li>
+    <li>Press <b>Get everything for this race</b> in the box. The bookmark reads all missing pages of this race, one page at a time, with a pause.</li>
+    <li>When you have captured the races that you want, press <b>Download collection</b> again. Open that file here.</li>
+  </ol>
+  <details style="margin:6px 0">
+    <summary>More about the bookmark, and the UCI calendar</summary>
+    <ul class="steps">
+      <li><b>One page at a time:</b> without <b>Get everything for this race</b>, the bookmark opens the next missing page after 5 seconds. Press the bookmark on each new page. <b>Stay here</b> stops the countdown. <b>Open the next page</b> opens it at once.</li>
+      <li><b>What counts:</b> a stage race is complete when the General Classification and each stage are captured. The bookmark also opens the leader page of each stage and the final points and mountains pages. They do not count in the queue.</li>
+      <li><b>What the bookmark does:</b> it uses only the page's own buttons and pages, one at a time, with a pause. It has a <b>Stop</b> button. It never goes to another race by itself. It never calls the data service of DataRide directly.</li>
+      <li><b>Where the collection is:</b> in your browser, in the storage of dataride.uci.ch. It stays there until you press <b>Clear collection</b> or clear the data of that site.</li>
+      <li><b>The next season:</b> you can also open the UCI calendar here. On uci.org, open Calendar, Road, and export it as .xlsx. The elite races go into the queue. When you capture the DataRide list of that season, its races replace the calendar lines.</li>
+    </ul>
+  </details>
   <div class="row">
     <label class="btn">Open captured files<input id="capturefile" type="file" accept=".json,application/json,.xlsx" multiple hidden></label>
     <label>Category <select id="queuecat"><option value="ME">Men elite</option><option value="WE">Women elite</option><option value="all">Both</option></select></label>
@@ -33,18 +49,25 @@
   </div>
   <details style="margin:6px 0">
     <summary>Same race, different names</summary>
-    <p class="mut" style="margin:6px 0">A race that gained or dropped a sponsor in its name shows as two rows. <b>Find joins</b> lists the likely pairs (one name starts the other, and the years do not overlap) for you to decide, one by one: <b>Same race</b>, <b>Not the same</b> or <b>Don't know</b>. It lists the category chosen in the Category box above, so men's and women's are never mixed. Do it once after capturing a season. Same-race pairs are written as lines in the box below, not-the-same pairs are remembered and not suggested again, and Don't know leaves the pair for next time. You can also write a line yourself: <code>old name = name it continues as</code>. A race with more than two names takes one longer line, <code>first name = second name = third name = the name it continues as</code>: every name before the last is joined into the last. Lines starting with # are notes.</p>
+    <p class="mut" style="margin:6px 0">When a race gets a new sponsor, its name changes, and the queue shows two rows. Join them here, so that the race is one race in all years.</p>
+    <ol class="steps mut">
+      <li>Choose the category in the <b>Category</b> box above.</li>
+      <li>Press <b>Find joins</b>. It lists pairs of names that are probably the same race.</li>
+      <li>For each pair, choose <b>Same race</b>, <b>Not the same</b> or <b>Don't know</b>. A pair with <b>Don't know</b> comes back the next time.</li>
+      <li>Press <b>Save my decisions</b>.</li>
+    </ol>
+    <p class="mut" style="margin:6px 0">The box below holds the joins. You can also write a line yourself: <code>old name = new name</code>. For more names, write one longer line: <code>first name = second name = third name = newest name</code>. A line that starts with # is a note.</p>
     <div class="row"><button id="joinfind">Find joins</button><span id="mergednote" class="mut"></span></div>
     <div id="joinreview"></div>
     <textarea id="racealiases" spellcheck="false" style="min-height:70px" placeholder="Boucles de la Mayenne = Boucles de la Mayenne - Crédit Mutuel"></textarea>
     <div class="row" style="margin-top:6px"><button id="racealiasessave">Save and join</button></div>
     <div id="aliasmsg" class="mut" style="margin-top:6px"></div>
     <h4 style="margin:14px 0 4px">Race names</h4>
-    <p class="mut" style="margin:4px 0">Every race has an <b>internal name</b>, what the database calls it, and the <b>external names</b> UCI used for it in each year. By default the internal name is the shortest name without sponsors. Find a race by any of its names to change it.</p>
+    <p class="mut" style="margin:4px 0">Each race has one <b>internal name</b>: the name in this database. The <b>external names</b> are the names that the UCI used in each year. The first internal name is the shortest name without sponsors. To change it, find the race by any of its names.</p>
     <div class="row"><input id="racefind" type="search" placeholder="find a race, by any of its names" style="width:280px"></div>
     <div id="racenamelist"></div>
     <h4 style="margin:14px 0 4px">Race links</h4>
-    <p class="mut" style="margin:4px 0">Official site, Wikipedia, social media and FirstCycling for each race. <b>Find links</b> asks Wikidata about the World Tour races of the category chosen above, one race at a time, and shows what it found for you to check: <b>Same race</b>, <b>Not the same</b> or <b>Don't know</b>. A race's links can also be added or removed by hand on its card under Race names.</p>
+    <p class="mut" style="margin:4px 0">The official site, Wikipedia, social media and FirstCycling page of each race. <b>Find links (World Tour)</b> asks Wikidata about the World Tour races of the category that you chose above, one race at a time. Then you choose <b>Same race</b>, <b>Not the same</b> or <b>Don't know</b> for each result, and press <b>Save my decisions</b>. To add or remove one link, find the race under Race names.</p>
     <div class="row"><input id="linkonly" type="text" placeholder="only these races (optional), separated by commas" style="width:340px"><button id="linkfind" type="button">Find links (World Tour)</button><button id="linkstop" type="button" style="display:none">Stop</button></div>
     <div id="linkmsg" class="mut" style="margin:6px 0"></div>
     <div id="linkreview"></div>
@@ -52,7 +75,7 @@
   <div id="queuemsg" class="mut" style="margin:6px 0"></div>
   <div id="queueout"></div>
 </fieldset>
-<p class="mut" style="text-align:center">Everything is kept in the shared database (see the Data page). <span>__VERSION__</span></p>
+<p class="mut" style="text-align:center">Your data is only in this browser. To save a copy, open the <a href="data.html">Data</a> page. <span>__VERSION__</span></p>
 </main>
 <script src="app.js?v=__BUILD__"></script>
 <script>RT.start("collect")</script>

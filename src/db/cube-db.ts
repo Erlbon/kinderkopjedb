@@ -4,7 +4,7 @@ import type { Cube, QueueRace, RaceResult, ResultClassification, TeamSnapshot } 
 import { buildRaces, fillRaceDates } from "../core/cube";
 import { COUNTRIES } from "../core/countries";
 import { LINK_LABELS, linksFromRegistry, parseLinkStore } from "../core/links";
-import { migrate } from "./schema";
+import { migrate, schemaVersion } from "./schema";
 
 /** Open a database from file bytes (or an empty one) and bring it to the current schema. */
 export function openDatabase(SQL: { Database: new (data?: ArrayLike<number>) => Database }, bytes?: Uint8Array): Database {
@@ -12,6 +12,18 @@ export function openDatabase(SQL: { Database: new (data?: ArrayLike<number>) => 
   migrate(db);
   writeCountries(db);
   return db;
+}
+
+/** Open a file that the user chose. Refuses a file that KinderkopjeDB did not save: openDatabase would make an empty database of it. */
+export function openDatabaseFile(SQL: { Database: new (data?: ArrayLike<number>) => Database }, bytes: Uint8Array): Database {
+  const raw = new SQL.Database(bytes);
+  try {
+    const ours = schemaVersion(raw) > 0 && raw.exec("SELECT 1 FROM sqlite_master WHERE type='table' AND name='team_snapshot'").length > 0;
+    if (!ours) throw new Error("KinderkopjeDB did not save this file. Your data has not been changed.");
+  } finally {
+    raw.close();
+  }
+  return openDatabase(SQL, bytes);
 }
 
 function all(db: Database, sql: string, params: (string | number | null)[] = []): Record<string, string | number | null>[] {
