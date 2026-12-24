@@ -70,6 +70,15 @@ export interface WikidataTeamStatus {
   codeTo?: number;
 }
 
+/**
+ * The team name in what Wikipedia's {{UCI team code|CODE|YEAR}} template expands to ("[[Page|Name]]"), which is
+ * what a list that only carries codes leaves out. Wikipedia marks a code the template does not know with "template problem".
+ */
+export function teamNameFromTemplate(expanded: string): string | undefined {
+  if (expanded.includes("template problem")) return undefined;
+  return /^\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]$/.exec(expanded.trim())?.[1];
+}
+
 type SparqlRow = Record<string, { value: string } | undefined>;
 
 /** The rows of the Wikidata team query (see fetchWikidataTeams). Dates are read as years: Wikidata gives most of them to the year only. */
