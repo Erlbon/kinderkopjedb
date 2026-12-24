@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import initSqlJs from "sql.js/dist/sql-wasm-inline.js";
 import { Cube, addCapture, addQueue, emptyCube, CaptureFile, setLevels } from "../src/core";
-import { SCHEMA_VERSION, deleteKv, getKv, loadCube, openDatabase, querySql, saveCube, schemaVersion, setKv } from "../src/db";
+import { SCHEMA_VERSION, deleteKv, getKv, loadCube, openDatabase, openDatabaseFile, querySql, saveCube, schemaVersion, setKv } from "../src/db";
 
 const SQL = await initSqlJs();
 
@@ -59,6 +59,19 @@ describe("database schema", () => {
     expect(getKv(again, "season")).toBe("season: 2027");
     expect(schemaVersion(again)).toBe(SCHEMA_VERSION);
   });
+  it("opens only a file that KinderkopjeDB saved, because the file replaces everything", () => {
+    const saved = openDatabase(SQL);
+    saveCube(saved, sampleCube());
+    expect(loadCube(openDatabaseFile(SQL, saved.export())).teamSnapshots.length).toBe(3);
+    const foreign = new SQL.Database();
+    foreign.exec("CREATE TABLE song(id INTEGER)");
+    const lookalike = new SQL.Database();
+    lookalike.exec("CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT); INSERT INTO meta VALUES ('schema_version', '1')");
+    for (const bytes of [foreign.export(), lookalike.export(), new Uint8Array()])
+      expect(() => openDatabaseFile(SQL, bytes)).toThrow(/did not save this file/);
+    expect(() => openDatabaseFile(SQL, new TextEncoder().encode("not a database at all, only some text".repeat(40)))).toThrow();
+  });
+
   it("refuses a file from a newer version of the tool", () => {
     const db = openDatabase(SQL);
     db.run("UPDATE meta SET value = '999' WHERE key = 'schema_version'");

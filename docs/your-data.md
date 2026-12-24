@@ -36,13 +36,14 @@ the file.
 > Only a file that you saved before brings the old data back.
 
 > [!WARNING]
-> Open only files that KinderkopjeDB saved. A database of another program also replaces your data, and the site then shows no data.
-> The public beta database replaces your data too. It has no season, race registry, joins or team rankings.
+> Do not open the public beta database this way. It replaces your data too. It has no season, race registry, joins or team rankings.
 
 1. Open the **Data** page.
 2. Press **Save database (.sqlite)** to keep the present data.
 3. Press **Open database (.sqlite)** and choose the file.
 4. Read the question and press **OK**.
+
+A file of another program does not open, and your data does not change.
 
 A file from a newer version of the site does not open, and your data does not change. Then your browser has an old copy of the page. Close the other
 tabs of the site and press Ctrl+F5.
