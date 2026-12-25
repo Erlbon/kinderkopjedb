@@ -1,7 +1,7 @@
 import { parse as parseYaml } from "yaml";
 import { cleanHeading, isComplete, isScoringEvent, mergeEvents } from "./dataride";
-import { CATEGORY_NAMES, raceKind } from "./dataride";
-import type { Category, DrCompetition, DrCompetitionEvents, DrEventResult } from "./dataride";
+import { CATEGORY_NAMES, MEN_LINE_OFFSET, raceKind } from "./dataride";
+import type { Category, DrCompetition, DrCompetitionEvents, DrEvent, DrEventResult } from "./dataride";
 import { slugify } from "./ical";
 import { LinkStore, RaceLink, linksFor } from "./links";
 import { normRaceName } from "./uci-hub";
@@ -92,7 +92,7 @@ export interface QueueRace {
   hub: string; // "2027 UCI WorldTour"
   class?: string; // "1.Pro", "2.UWT" ... (from the DataRide list)
   category?: Category;
-  events?: { id: number; name: string }[]; // from the competition page
+  events?: DrEvent[]; // from the competition page
 }
 
 export interface TeamPoint {
@@ -169,11 +169,14 @@ export function addCapture(cube: Cube, file: CaptureFile): ImportReport {
     q.events = mergeEvents(q.events ?? [], e.events);
     report.events = (report.events ?? 0) + 1;
   }
+  separateSexes(cube);
+  const notCollected = new Set((file.competitionEvents ?? []).flatMap((c) => c.events.filter((x) => x.category === "other").map((x) => x.id)));
   for (const e of file.eventResults ?? []) {
     if (!e.rows.length && !e.totalRows) {
       report.skipped.push("event " + e.eventId + ": no rows on the page (let it finish loading, then capture again)");
       continue;
     }
+    if (notCollected.has(e.eventId)) continue;
     mergeEventResult(cube, e);
     report.races++;
   }
@@ -263,9 +266,55 @@ function upsertCompetition(cube: Cube, c: DrCompetition, index: Map<number, Queu
       index.delete(cal.uciId);
     }
   }
-  const r = queueRace(cube, c.id, index);
+  // listed under both elite categories = men's and women's events under one number: the women's line keeps it, the men's line has an offset
+  let id = c.id;
+  const there = c.id > 0 ? index.get(c.id) : undefined;
+  if (there?.category && c.category && there.category !== c.category) {
+    if (c.category === "ME") {
+      id = c.id + MEN_LINE_OFFSET;
+    } else {
+      index.delete(c.id);
+      index.set(c.id + MEN_LINE_OFFSET, there);
+      const results = cube.raceResults?.find((x) => x.uciId === c.id);
+      if (results) results.uciId = c.id + MEN_LINE_OFFSET;
+      there.uciId = c.id + MEN_LINE_OFFSET;
+    }
+  }
+  const r = queueRace(cube, id, index);
   Object.assign(r, { year: c.year, name: c.name, start: c.start, end: c.end, country: c.country, class: c.class || undefined, category: c.category, hub: c.id < 0 ? "UCI calendar" : "DataRide" });
   if (c.id < 0) calendar.push(r);
+}
+
+/**
+ * A competition with men's and women's events (one DataRide number, listed under both elite categories) is two lines: the
+ * women's keeps the number, the men's has MEN_LINE_OFFSET added. Events go to their line by the category of their row,
+ * with the results already captured; events of other categories (under 23, junior, mixed) are not collected.
+ */
+function separateSexes(cube: Cube): void {
+  const queue = (cube.queue ??= []);
+  for (const q of queue) if (q.events) q.events = q.events.filter((e) => e.category !== "other");
+  const at = new Map(queue.map((x) => [x.uciId, x] as [number, QueueRace]));
+  const shared = queue.filter((x) => x.uciId > 0 && x.uciId < MEN_LINE_OFFSET && x.events?.some((e) => e.category === "ME") && (x.category === "WE" || x.events.some((e) => e.category === "WE")));
+  for (const q of shared) {
+    const men = q.events!.filter((e) => e.category === "ME");
+    let twin = at.get(q.uciId + MEN_LINE_OFFSET);
+    if (!twin) {
+      twin = { ...q, uciId: q.uciId + MEN_LINE_OFFSET };
+      queue.push(twin);
+    }
+    twin.category = "ME";
+    twin.events = mergeEvents(twin.events?.filter((e) => e.category !== "WE") ?? [], men);
+    q.category = "WE";
+    q.events = q.events!.filter((e) => e.category !== "ME");
+    const from = cube.raceResults?.find((r) => r.uciId === q.uciId);
+    const ids = new Set(men.map((e) => e.id));
+    const moved = from?.classifications.filter((c) => c.eventId !== undefined && ids.has(c.eventId)) ?? [];
+    if (from && moved.length) {
+      from.classifications = from.classifications.filter((c) => !moved.includes(c));
+      mergeRaceResult(cube, { ...from, uciId: twin.uciId, classifications: moved });
+      if (!from.classifications.length) cube.raceResults = cube.raceResults!.filter((r) => r !== from);
+    }
+  }
 }
 
 /**
@@ -273,13 +322,15 @@ function upsertCompetition(cube: Cube, c: DrCompetition, index: Map<number, Queu
  * (the next page of the table) adds to the rows already kept.
  */
 export function mergeEventResult(cube: Cube, e: DrEventResult): void {
-  const q = (cube.queue ?? []).find((x) => x.uciId === e.competitionId);
+  const queue = cube.queue ?? [];
+  const id = queue.some((x) => x.uciId === e.competitionId + MEN_LINE_OFFSET && x.events?.some((v) => v.id === e.eventId)) ? e.competitionId + MEN_LINE_OFFSET : e.competitionId;
+  const q = queue.find((x) => x.uciId === id);
   const heading = cleanHeading(e.heading);
   const list = (cube.raceResults ??= []);
-  let race = list.find((x) => x.uciId === e.competitionId);
+  let race = list.find((x) => x.uciId === id);
   if (!race) {
     const year = q?.year || Number((e.date ?? "").slice(0, 4)) || new Date().getFullYear();
-    race = { uciId: e.competitionId, year, name: q?.name ?? (heading || "Competition " + e.competitionId), classifications: [] };
+    race = { uciId: id, year, name: q?.name ?? (heading || "Competition " + e.competitionId), classifications: [] };
     if (q?.class) race.class = q.class;
     if (q?.country) race.country = q.country;
     list.push(race);

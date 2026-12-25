@@ -1,5 +1,5 @@
 import { FinderOptions, currentRaces, initLinkFinder, linksBlock } from "./race-links";
-import { CATEGORY_NAMES, ExternalName, JoinSuggestion, QueueLine, RaceEditions, buildRaces, chainLines, joinByHand, joinLinesOf, normRaceName, parseRaceAliases, queueByRace, suggestJoins, unjoinByHand } from "../../core";
+import { CATEGORY_NAMES, ExternalName, JoinSuggestion, QueueLine, RaceEditions, buildRaces, chainLines, dataRideId, joinByHand, joinLinesOf, normRaceName, parseRaceAliases, queueByRace, suggestJoins, unjoinByHand } from "../../core";
 import { importCaptureFiles } from "../capture-import";
 import { $, el, tick } from "../dom";
 import type { Store } from "../store";
@@ -46,7 +46,7 @@ export function initCollect(store: Store, options: FinderOptions = {}): void {
       const list = (events: { id: number; name: string }[], title: string) =>
         events.forEach((ev, i) => {
           if (i) line.append(", ");
-          const href = "https://dataride.uci.ch/iframe/EventResults/" + ev.id + "?competitionId=" + e.uciId + "&disciplineId=10";
+          const href = "https://dataride.uci.ch/iframe/EventResults/" + ev.id + "?competitionId=" + dataRideId(e.uciId) + "&disciplineId=10";
           line.append(el("a", { href, target: "_blank", rel: "noopener", textContent: shortEvent(ev.name), title }));
         });
       if (e.missingEvents.length) {
@@ -234,7 +234,7 @@ export function initCollect(store: Store, options: FinderOptions = {}): void {
           td.append(el("span", { class: "mut", textContent: "calendar", title: (e.class ? e.class + ", " : "") + e.name + ", " + e.start + (e.start === e.end ? "" : " to " + e.end) + ". From the UCI calendar: capture this season's DataRide list to collect it." }));
         } else {
           const a = el("a", {
-            href: "https://dataride.uci.ch/iframe/CompetitionResults/" + e.uciId + "?disciplineId=10",
+            href: "https://dataride.uci.ch/iframe/CompetitionResults/" + dataRideId(e.uciId) + "?disciplineId=10",
             target: "_blank",
             rel: "noopener",
             textContent: status(e)[0],

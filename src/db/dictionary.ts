@@ -68,7 +68,7 @@ export const DICTIONARY: TableDoc[] = [
     kind: "table",
     summary: "One row per captured race edition (a race in one year). Each edition has its own number on DataRide, UCI's results site.",
     columns: [
-      { name: "uci_id", meaning: "DataRide's competition number for this edition (the number in dataride.uci.ch/iframe/CompetitionResults/<number>). Each year of a race has its own." },
+      { name: "uci_id", meaning: "DataRide's competition number for this edition (the number in dataride.uci.ch/iframe/CompetitionResults/<number>). Each year of a race has its own. A national or continental championship has men's and women's events under one number: the women's race keeps it, the men's race has 10,000,000 added." },
       { name: "year", meaning: "The year of the edition." },
       { name: "name", meaning: "The race name as DataRide writes it." },
       { name: "class", meaning: "The UCI class, for example 2.UWT, 1.Pro, 1.1." },

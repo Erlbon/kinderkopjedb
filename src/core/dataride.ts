@@ -58,6 +58,18 @@ export interface DrCompetition {
 export interface DrEvent {
   id: number;
   name: string;
+  category?: Category | "other"; // the category column of the event's row ("Men Elite"); "other" = under 23, junior, mixed: not collected
+}
+
+/**
+ * DataRide lists a competition with men's and women's events (a national or continental championship) under both elite
+ * categories with one number. The women's line keeps DataRide's number; the men's line has this added to it.
+ */
+export const MEN_LINE_OFFSET = 10_000_000;
+
+/** DataRide's own number of a race line (the men's line of a shared competition carries MEN_LINE_OFFSET on top). */
+export function dataRideId(uciId: number): number {
+  return uciId >= MEN_LINE_OFFSET ? uciId - MEN_LINE_OFFSET : uciId;
 }
 
 export interface DrCompetitionEvents {
@@ -135,7 +147,9 @@ export function readCompetitionEvents(doc: Document, pathname: string): DrCompet
     const master = a.closest("tr.k-detail-row")?.previousElementSibling;
     const cells = master ? Array.from(master.querySelectorAll("td")).map((c) => clean(c.textContent)) : [];
     const parent = cells.find((c) => c !== "");
-    events.push({ id, name: parent && parent !== text ? parent + ": " + text : text });
+    const label = cells.filter((c) => c !== "").pop() ?? "";
+    const category = /^(men|women|mixed)\b/i.test(label) ? (categoryFromFilter(label) ?? "other") : undefined;
+    events.push({ id, name: parent && parent !== text ? parent + ": " + text : text, ...(category ? { category } : {}) });
   }
   return { competitionId, events };
 }
@@ -234,7 +248,7 @@ export function jerseyKind(name: string): JerseyKind | undefined {
 export function missingJerseyEvents(events: DrEvent[], capturedIds: Iterable<number>): { results: DrEvent[]; leader: DrEvent[]; final: DrEvent[] } {
   const have = new Set(capturedIds);
   const stage = (e: DrEvent) => Number(/^Stage (\d+)/i.exec(e.name)?.[1] ?? 0);
-  const todo = events.filter((e) => !have.has(e.id));
+  const todo = events.filter((e) => !have.has(e.id) && e.category !== "other");
   return {
     results: todo.filter((e) => isScoringEvent(e.name)).sort((a, b) => stage(a) - stage(b) || a.name.localeCompare(b.name)),
     leader: todo.filter((e) => jerseyKind(e.name) === "leader").sort((a, b) => stage(a) - stage(b)),
