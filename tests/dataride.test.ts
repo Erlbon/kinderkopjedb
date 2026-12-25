@@ -1,7 +1,7 @@
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
 import initSqlJs from "sql.js/dist/sql-wasm-inline.js";
-import { Cube, addCapture, buildRaces, raceKind, chainLines, joinByHand, joinLinesOf, unjoinByHand, parseRaceAliases, suggestJoins, categoryFromFilter, cleanHeading, emptyCube, isComplete, isOtherCategory, isScoringEvent, mergeEvents, pageKind, queueByRace, queueStatus, readCompetitionEvents, readCompetitionList, readEventResults } from "../src/core";
+import { Cube, MEN_LINE_OFFSET, addCapture, buildRaces, dataRideId, missingJerseyEvents, raceKind, chainLines, joinByHand, joinLinesOf, unjoinByHand, parseRaceAliases, suggestJoins, categoryFromFilter, cleanHeading, emptyCube, isComplete, isOtherCategory, isScoringEvent, mergeEvents, pageKind, queueByRace, queueStatus, readCompetitionEvents, readCompetitionList, readEventResults } from "../src/core";
 import { loadCube, openDatabase, saveCube, setKv, writeRaces } from "../src/db";
 
 const doc = (html: string) => parseHTML(html).document as unknown as Document;
@@ -93,6 +93,14 @@ describe("a competition page", () => {
   it("a one-day race links to its event directly", () => {
     const html = `<a href="/iframe/EventResults/374263?competitionId=77536&disciplineId=10">General Classification</a><a href="/iframe/EventResults/374263?competitionId=77536&disciplineId=10">General Classification</a>`;
     expect(readCompetitionEvents(doc(html), "/iframe/CompetitionResults/77536")!.events).toEqual([{ id: 374263, name: "General Classification" }]);
+  });
+  it("reads the category column of each event's row; under 23, junior and mixed are 'other' and not asked for", () => {
+    const row = (name: string, category: string, id: number) =>
+      `<tr class="k-master-row"><td class="k-hierarchy-cell"></td><td>${name}</td><td>25 Sep 2021</td><td>Flanders</td><td>${category}</td></tr><tr class="k-detail-row"><td colspan="5"><table><tbody>${link(id, "General Classification")}</tbody></table></td></tr>`;
+    const html = page(row("Men Elite - Road race", "Men Elite", 1) + row("Women Elite - Road race", "Women Elite", 2) + row("Men U23 - Road race", "Men Under 23", 3) + row("Team Time Trial - Mixed relay", "Mixed Elite", 4));
+    const events = readCompetitionEvents(doc(html), "/iframe/CompetitionResults/77382")!.events;
+    expect(events.map((e) => e.category)).toEqual(["ME", "WE", "other", "other"]);
+    expect(missingJerseyEvents(events, []).results.map((e) => e.id)).toEqual([1, 2]);
   });
   it("events seen in several presses add up", () => {
     const one = [{ id: 2, name: "Stage 2: Stage Classification" }];
@@ -482,5 +490,58 @@ describe("DataRide captures in the cube", () => {
     const back = loadCube(db);
     expect(queueStatus(back).find((l) => l.uciId === 77536)).toMatchObject({ class: "1.Pro", eventsKnown: 1, eventsCaptured: 1 });
     expect(back.raceResults![0]!.classifications[0]!.eventId).toBe(374263);
+  });
+});
+
+describe("a competition with men's and women's events", () => {
+  const FORMAT = "racethreads-capture/1" as const;
+  const competition = (category: "ME" | "WE") => ({ id: 5, name: "National Road Championships - Chile", start: "2021-06-20", end: "2021-06-20", year: 2021, country: "CHI", class: "CN", inProgress: false, category });
+  const events = [
+    { id: 11, name: "Men Elite - Road race: General Classification", category: "ME" as const },
+    { id: 12, name: "Women Elite - Road race: General Classification", category: "WE" as const },
+    { id: 13, name: "Women Junior - Road race: General Classification", category: "other" as const },
+  ];
+  const result = (eventId: number, rider: string) => ({ competitionId: 5, eventId, heading: "Road race", totalRows: 1, rows: [{ rank: 1, rider, team: "T", age: 25, nation: "CHI", result: "x", points: 50 }] });
+  const riders = (cube: Cube, uciId: number) => cube.raceResults!.find((r) => r.uciId === uciId)!.classifications.map((c) => c.rows[0]!.rider);
+  const lines = (cube: Cube) => cube.queue!.map((q) => [q.uciId, q.category]).sort((a, b) => Number(a[0]) - Number(b[0]));
+
+  it("is a women's race with DataRide's number and a men's race with the offset, whichever list comes first", () => {
+    for (const order of [["ME", "WE"], ["WE", "ME"]] as const) {
+      const cube = emptyCube();
+      addCapture(cube, { format: FORMAT, competitions: order.map(competition) });
+      expect(lines(cube)).toEqual([[5, "WE"], [5 + MEN_LINE_OFFSET, "ME"]]);
+    }
+  });
+  it("keeps each sex's events and results in its own race and leaves the other categories out", () => {
+    const cube = emptyCube();
+    addCapture(cube, { format: FORMAT, competitions: [competition("WE"), competition("ME")], competitionEvents: [{ competitionId: 5, events }], eventResults: [result(11, "MAN"), result(12, "WOMAN"), result(13, "JUNIOR")] });
+    expect(riders(cube, 5)).toEqual(["WOMAN"]);
+    expect(riders(cube, 5 + MEN_LINE_OFFSET)).toEqual(["MAN"]);
+    expect(cube.queue!.find((q) => q.uciId === 5)!.events!.map((e) => e.id)).toEqual([12]);
+    expect(cube.queue!.find((q) => q.uciId === 5 + MEN_LINE_OFFSET)!.events!.map((e) => e.id)).toEqual([11]);
+    expect(dataRideId(5 + MEN_LINE_OFFSET)).toBe(5);
+    const races = queueByRace(cube).races.filter((r) => r.name === "National Road Championships - Chile");
+    expect(races.map((r) => [r.category, r.editions[2021]!.uciId]).sort()).toEqual([["ME", 5 + MEN_LINE_OFFSET], ["WE", 5]]);
+  });
+  it("sorts results that were captured before their event list, and later men's pages go to the men's race", () => {
+    const cube = emptyCube();
+    addCapture(cube, { format: FORMAT, competitions: [competition("WE")], eventResults: [result(11, "MAN"), result(12, "WOMAN")] });
+    expect(riders(cube, 5)).toEqual(["MAN", "WOMAN"]);
+    addCapture(cube, { format: FORMAT, competitionEvents: [{ competitionId: 5, events }] });
+    expect(riders(cube, 5)).toEqual(["WOMAN"]);
+    expect(riders(cube, 5 + MEN_LINE_OFFSET)).toEqual(["MAN"]);
+    addCapture(cube, { format: FORMAT, eventResults: [{ ...result(11, "MAN"), totalRows: 2, rows: [...result(11, "MAN").rows, { rank: 2, rider: "MAN TWO", team: "T", age: 25, nation: "CHI", result: "x", points: 25 }] }] });
+    expect(cube.raceResults!.find((r) => r.uciId === 5 + MEN_LINE_OFFSET)!.classifications[0]!.rows).toHaveLength(2);
+    expect(riders(cube, 5)).toEqual(["WOMAN"]);
+  });
+  it("survives the database, and a women's race captured before the men's list stays a women's race", () => {
+    const cube = emptyCube();
+    addCapture(cube, { format: FORMAT, competitions: [competition("WE")], competitionEvents: [{ competitionId: 5, events: [events[1]!] }], eventResults: [result(12, "WOMAN")] });
+    const db = openDatabase(SQL);
+    saveCube(db, cube);
+    const back = loadCube(db);
+    addCapture(back, { format: FORMAT, competitions: [competition("ME")] });
+    expect(lines(back)).toEqual([[5, "WE"], [5 + MEN_LINE_OFFSET, "ME"]]);
+    expect(riders(back, 5)).toEqual(["WOMAN"]);
   });
 });
