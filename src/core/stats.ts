@@ -13,11 +13,13 @@ export interface FiveRow {
   missing: number[]; // places that are not in the data (the table was not read that far)
 }
 
-/** The classification that names the winner of an edition: the final general classification, or the only one. */
+/**
+ * The classification that names the winner of an edition: the final general classification, or the only one.
+ * None when it holds no point rows: the race was cancelled or gave no points, so the edition has no result.
+ */
 export function finalClassification(classifications: ResultClassification[]): ResultClassification | undefined {
-  if (classifications.length === 1) return classifications[0];
-  const finals = classifications.filter((c) => /general classification$/i.test(c.label) && !/stage|overall/i.test(c.label));
-  return finals.sort((a, b) => b.rows.length - a.rows.length)[0];
+  const final = classifications.length === 1 ? classifications[0] : classifications.filter((c) => /general classification$/i.test(c.label) && !/stage|overall/i.test(c.label)).sort((a, b) => b.rows.length - a.rows.length)[0];
+  return final?.rows.length ? final : undefined;
 }
 
 /** The top `places` of each of the last `editions` editions that have results, newest first. */

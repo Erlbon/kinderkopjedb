@@ -75,6 +75,14 @@ describe("the 5x5", () => {
     expect(md[2]).toBe("|2026|Mathieu van der Poel|Tadej Pogačar|Tom Pidcock|Wout van Aert|Jasper Philipsen|");
     expect(md[6]).toBe("|2022|Mathieu van der Poel|Tadej Pogačar|Filippo Ganna|-|Jasper Philipsen|");
   });
+  it("leaves out an edition whose page held no point rows (cancelled, or no points): no winner, no column, no slot of the five", () => {
+    const c = cube();
+    addCapture(c, { format: "racethreads-capture/1", competitions: [comp(7, "Milano-Sanremo", 2027)] });
+    addCapture(c, { format: "racethreads-capture/1", eventResults: [{ competitionId: 7, eventId: 107, heading: "x", totalRows: 1, rows: [] }] }); // DataRide: one row, "Race Cancelled"
+    const race = buildRaces(c).find((r) => r.name === "Milano-Sanremo")!;
+    expect(topRiders(c, race).map((r) => r.year)).toEqual([2026, 2025, 2024, 2023, 2022]);
+    expect(yearsWithResults(c, race)).not.toContain(2027);
+  });
   it("reads the final general classification of a stage race, not a stage or a jersey", () => {
     const cls = (label: string, rank: number) => ({ label, title: label, eventId: rank, totalRows: 40, rows: [row(1, "RIDER " + label)] });
     const picked = finalClassification([cls("Stage 1: Stage Classification", 1), cls("Final Classification: Points Classification", 2), cls("Final Classification: General Classification", 3)]);
