@@ -82,7 +82,7 @@ export interface DrEventResult {
   eventId: number;
   heading: string; // "Giro del Veneto Individual Road Race"
   date?: string; // ISO start date of the event, when the page says
-  totalRows: number; // how far the table reached: the highest rank on screen (one page of the table is 40 rows)
+  totalRows: number; // how far the table reached: the highest rank or last row number on screen (one page of the table is 40 rows)
   rows: ResultRow[]; // only the rows that score points
 }
 
@@ -201,12 +201,15 @@ export function readEventResults(doc: Document, pathname: string, search: string
     });
   }
 
+  // riders of a team time trial share the team's rank, so only the pager says how far the table was read: "41 - 80 of 183 items"
+  const reached = Number(/-\s*(\d+)\s+of\s+[\d,]+\s+items/i.exec(clean(doc.querySelector(".k-pager-info")?.textContent))?.[1] ?? 0);
+
   // "Giro del Veneto Individual Road Race - 14 Oct 2026 Results": the page's heading (read without the page's scripts)
   const body = doc.body?.cloneNode(true) as HTMLElement | undefined;
   for (const x of Array.from(body?.querySelectorAll("script, style") ?? [])) x.remove();
   const text = clean(body?.textContent);
   const m = /(?:IFrame\s+)?(.{3,160}?)\s+-\s+(\d{1,2}\s+[A-Za-z]{3}(?:\s*-\s*\d{1,2}\s+[A-Za-z]{3})?\s+\d{4})\s+Results/.exec(text);
-  const out: DrEventResult = { competitionId, eventId, heading: m ? clean(m[1]!.replace(/^IFrame\s+/, "")) : "", totalRows: Math.max(totalRows, lastRank), rows };
+  const out: DrEventResult = { competitionId, eventId, heading: m ? clean(m[1]!.replace(/^IFrame\s+/, "")) : "", totalRows: Math.max(totalRows, lastRank, reached), rows };
   const when = m ? parseUciDates(m[2]!) : undefined;
   if (when) out.date = when.start;
   return out;

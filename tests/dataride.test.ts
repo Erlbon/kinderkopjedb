@@ -128,6 +128,13 @@ describe("an event page", () => {
     const rows = readEventResults(doc(ttt), "/iframe/EventResults/1", "?competitionId=2")!.rows;
     expect(rows.map((w) => w.points)).toEqual([22.5, 0.5, 7]);
   });
+  it("counts how far the table was read from the pager, since a team time trial's riders share the team's rank", () => {
+    const secondPage = EVENT.replace(/<tbody>[\s\S]*<\/tbody>/, "<tbody>" + [row(2, 9, "A ONE", "NOR", "T", 25, "x", ""), row(3, 10, "B TWO", "DEN", "U", 26, "x", "")].join("\n") + "</tbody>").replace("<body>", '<body><span class="k-pager-info k-label">41 - 80 of 183 items</span>');
+    const r = readEventResults(doc(secondPage), "/iframe/EventResults/1", "?competitionId=2")!;
+    expect(r.totalRows).toBe(80);
+    // the 40 rows of page one all scored, page two went on past the last scoring row: nothing more to capture
+    expect(isComplete({ rows: new Array(40).fill(0), totalRows: r.totalRows })).toBe(true);
+  });
   it("reads the heading without the page's scripts", () => {
     const withScript = EVENT.replace("<body>", "<body><script>$(document).on('keydown', 'input', function(e) { if (e.which) { e.preventDefault(); } });</script>");
     expect(readEventResults(doc(withScript), "/iframe/EventResults/374263", "?competitionId=77536")!.heading).toBe("Giro del Veneto Individual Road Race");
