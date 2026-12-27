@@ -14,7 +14,10 @@ const LIST = `<html><body><table><thead><tr><th>Date</th><th>Competition</th><th
 <tr class="k-master-row" role="row"><td role="gridcell">13 Oct-18 Oct 2026</td><td role="gridcell"><a class="uci-competition-link" href="/iframe/CompetitionResults/76415?disciplineId=10">Tour of Guangxi</a><span class="label uci-small-label true">IN PROGRESS</span></td><td role="gridcell"><div class="f32"><div class="flag cn"></div><div>CHN</div></div></td><td role="gridcell">2.UWT</td></tr>
 </tbody></table></body></html>`;
 
-const point = (n: string) => `<td class="points" role="gridcell"><span class="uci-points-left">${n}</span><span class="uci-points-right"></span></td>`;
+const point = (n: string) => {
+  const [whole = "", fraction = ""] = n.split(".");
+  return `<td class="points" role="gridcell"><span class="uci-points-left">${whole}</span><span class="uci-points-right">${fraction && "." + fraction}</span></td>`;
+};
 const row = (rank: number, bib: number, rider: string, nation: string, team: string, age: number, result: string, pts: string) =>
   `<tr class="k-master-row" role="row"><td class="text-right">${rank}</td><td class="text-right">${bib}</td><td>${rider}</td><td><div class="f32"><div class="flag x"></div><div style="padding-left:37px;">${nation} </div></div></td><td>${team}</td><td>${age}</td><td>${result}</td><td></td>${point(pts)}</tr>`;
 const EVENT = `<html><body><div>IFrame Giro del Veneto Individual Road Race - 14 Oct 2026 Results</div><table><thead><tr><th>Rank</th><th>BIB</th><th>Rider</th><th>Nation</th><th>Team</th><th>Age</th><th>Result</th><th>IRM</th><th>Points</th></tr></thead><tbody>
@@ -119,6 +122,11 @@ describe("an event page", () => {
     expect(r).toMatchObject({ competitionId: 77536, eventId: 374263, totalRows: 51, date: "2026-10-14", heading: "Giro del Veneto Individual Road Race" });
     expect(r.rows).toHaveLength(3);
     expect(r.rows[0]).toEqual({ rank: 1, rider: "SEIXAS Paul", team: "DECATHLON CMA CGM TEAM", age: 20, nation: "FRA", result: "5:49:28", points: 800 });
+  });
+  it("reads the decimal part of the points (team time trial, ties), also when the whole part is 0", () => {
+    const ttt = EVENT.replace(/<tbody>[\s\S]*<\/tbody>/, "<tbody>" + [row(1, 1, "A ONE", "NOR", "T", 25, "x", "22.5"), row(2, 2, "B TWO", "NOR", "T", 26, "x", "0.5"), row(3, 3, "C THREE", "DEN", "T", 27, "x", "7")].join("\n") + "</tbody>");
+    const rows = readEventResults(doc(ttt), "/iframe/EventResults/1", "?competitionId=2")!.rows;
+    expect(rows.map((w) => w.points)).toEqual([22.5, 0.5, 7]);
   });
   it("reads the heading without the page's scripts", () => {
     const withScript = EVENT.replace("<body>", "<body><script>$(document).on('keydown', 'input', function(e) { if (e.which) { e.preventDefault(); } });</script>");
