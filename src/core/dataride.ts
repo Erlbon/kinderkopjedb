@@ -184,7 +184,9 @@ export function readEventResults(doc: Document, pathname: string, search: string
     totalRows++;
     const cell = (name: string) => clean(tds[col(name)]?.textContent);
     const pointsCell = tds[col("points")];
-    const points = parseFloat(clean(pointsCell?.querySelector(".uci-points-left")?.textContent ?? pointsCell?.textContent).replace(",", "."));
+    // DataRide splits "22.50" into a left span "22" and a right span ".50"
+    const left = pointsCell?.querySelector(".uci-points-left");
+    const points = parseFloat(clean(left ? left.textContent + (pointsCell?.querySelector(".uci-points-right")?.textContent ?? "") : pointsCell?.textContent).replace(",", "."));
     const rank = parseInt(cell("rank"), 10);
     if (rank > lastRank) lastRank = rank;
     if (!(points > 0)) continue;
