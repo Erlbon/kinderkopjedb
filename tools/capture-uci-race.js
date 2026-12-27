@@ -30,6 +30,7 @@ import {
   mergeEvents,
   missingJerseyEvents,
   nextPageToOpen,
+  PAGE_SIZE,
   pageKind,
   racePages,
   readCompetitionEvents,
@@ -422,7 +423,7 @@ import {
       stop: stop,
       again: function (ev) {
         // the next page can hold more points only when every row on this page scored
-        return !!ev && ev.rows.length === ev.totalRows;
+        return !!ev && ev.rows.length >= PAGE_SIZE;
       },
       progress: say,
       read: function () {
