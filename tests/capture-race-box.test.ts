@@ -207,6 +207,17 @@ describe("where the capture bookmark keeps the collection", () => {
     expect(saved.eventResults[0]!.rows.map((r) => r.rider)).toEqual(["ONE Rider", "TWO Rider", "SECOND PAGE Rider"]);
   });
 
+  it("warns and stays on the page when the next page of a team time trial's table does not load", async () => {
+    // a "next page" button whose click changes nothing
+    const body = EVENT.replace("Stage 1 -", "Team Time Trial -") + '<a title="Go to the next page"></a>';
+    const page = await pressBookmark("/iframe/EventResults/21", "?competitionId=2&disciplineId=10", { body, idb: fakeIndexedDB() });
+    for (let i = 0; i < 10; i++) page.tick();
+    await settle();
+    expect(page.box()).toContain("Not all pages of the table were read");
+    expect(page.box()).not.toContain("This event is complete");
+    expect(page.location.href).toContain("/EventResults/21");
+  });
+
   it("opens the next page only after the collection is written", async () => {
     const idb = fakeIndexedDB();
     const page = await pressBookmark("/iframe/EventResults/21", "?competitionId=2&disciplineId=10", { body: EVENT, idb });
