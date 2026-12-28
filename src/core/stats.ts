@@ -1,5 +1,7 @@
-import type { Cube, RaceRecord, ResultClassification, ResultRow } from "./cube";
+import { countryOf } from "./countries";
+import type { Cube, Merge, RaceRecord, ResultClassification, ResultRow } from "./cube";
 import type { Category } from "./dataride";
+import { normName } from "./thread-match";
 
 /**
  * Race statistics from the captured results. First: the 5x5, the top five of each of the last five editions of a race.
@@ -186,4 +188,132 @@ export function yearsWithResults(cube: Cube, race: RaceRecord): number[] {
 export function ageTableMarkdown(lines: AgeLine[]): string {
   const NL = String.fromCharCode(10);
   return ["| Year | Average age | Riders |", "|---|--:|--:|", ...lines.map((l) => "| " + l.label + " | " + l.average.toFixed(1) + " | " + l.riders + " |")].join(NL);
+}
+
+export interface WeekPoints {
+  points: number;
+  races: Map<string, number>; // race name -> points in the week
+}
+
+export interface TeamWeeks {
+  key: string; // the team's UCI number from the rankings, else its name
+  name: string; // as written on its newest result
+  seasons: Map<number, Map<number, WeekPoints>>; // year -> ISO week
+}
+
+/** The ISO year and week (Monday to Sunday) of a day "YYYY-MM-DD". */
+export function isoWeek(day: string): [year: number, week: number] {
+  const d = new Date(day + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3); // the Thursday of its week names the year
+  const year = d.getUTCFullYear();
+  return [year, Math.floor((d.getTime() - Date.UTC(year, 0, 1)) / (7 * 86400000)) + 1];
+}
+
+/** The days of an ISO week as written in a sentence: "3-9 Mar", "31 Mar-6 Apr". */
+export function weekDays(year: number, week: number): string {
+  const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const a = new Date(Date.UTC(year, 0, 4)); // always in week 1
+  a.setUTCDate(a.getUTCDate() - ((a.getUTCDay() + 6) % 7) + (week - 1) * 7); // the Monday of the week
+  const b = new Date(a.getTime() + 6 * 86400000);
+  return a.getUTCDate() + (a.getUTCMonth() === b.getUTCMonth() ? "" : " " + month[a.getUTCMonth()]) + "-" + b.getUTCDate() + " " + month[b.getUTCMonth()];
+}
+
+const NATIONAL_TEAMS = new Set(["CC", "CM", "JO"]); // continental and world championships, Olympic Games
+const CHAMPIONSHIPS = new Set([...NATIONAL_TEAMS, "CN"]);
+
+/** The team cell holds the rider's country: a national team, not the rider's own team. */
+function ridesForCountry(w: ResultRow): boolean {
+  const country = normName(countryOf(w.nation)?.name ?? "");
+  const team = normName(w.team.replace(", CHINA", "")); // "HONG KONG, CHINA"
+  return !!country && !!team && (country === team || country.endsWith(" " + team)); // "KOREA" is South Korea
+}
+
+/**
+ * Points per team and ISO week, for the last three years with results, the way the UCI counts a team: every point of its
+ * riders. A rider's points for a national team, and championship points without a team name, count for the team the
+ * rider scored for nearest in time that season. The team rankings, when loaded, keep a renamed team as one team.
+ */
+export function weeklyPoints(cube: Cube, category: Category, merges: Merge[] = []): { seasons: number[]; teams: TeamWeeks[] } {
+  const cat = new Map((cube.queue ?? []).map((q) => [q.uciId, q.category ?? "ME"]));
+  const results = (cube.raceResults ?? []).filter((r) => (cat.get(r.uciId) ?? "ME") === category);
+  // the team names each rider scored under, with the day
+  const own = new Map<string, { at: number; team: string }[]>();
+  const rider = (season: number, w: ResultRow) => season + "|" + w.nation + "|" + w.rider;
+  for (const r of results) {
+    for (const c of r.classifications) {
+      const at = Date.parse(c.date ?? r.start ?? "");
+      for (const w of c.rows) {
+        if (!w.team || ridesForCountry(w)) continue;
+        const key = rider(r.year, w);
+        const list = own.get(key);
+        if (list) list.push({ at, team: w.team });
+        else own.set(key, [{ at, team: w.team }]);
+      }
+    }
+  }
+  // team name -> UCI team number: as written in that season, else with case and punctuation ignored. A team and its
+  // development team can share a name ("GROUPAMA-FDJ", "GROUPAMA - FDJ"); where only the spelling differs, the one with more points takes it.
+  const ids = new Map<string, number>();
+  for (const s of cube.teamSnapshots) {
+    if ((s.category ?? "ME") !== category) continue;
+    for (const t of [...s.teams].sort((a, b) => a.points - b.points)) ids.set(s.season + "=" + t.name, t.teamId).set(s.season + " " + normName(t.name), t.teamId).set(normName(t.name), t.teamId);
+  }
+
+  const teams = new Map<string, TeamWeeks & { newest: string; scoredOutside: boolean }>();
+  const years = new Set<number>();
+  for (const r of results) {
+    for (const c of r.classifications) {
+      const day = c.date ?? r.start;
+      if (!day) continue; // an old capture without dates cannot be placed in a week
+      const [year, week] = isoWeek(day);
+      const at = Date.parse(day);
+      for (const w of c.rows) {
+        let team: string | undefined = w.team;
+        if (ridesForCountry(w) || (!w.team && CHAMPIONSHIPS.has(r.class ?? ""))) {
+          const mine = own.get(rider(r.year, w));
+          team = mine?.reduce((best, x) => (Math.abs(x.at - at) < Math.abs(best.at - at) ? x : best)).team;
+        }
+        if (!team) continue; // no team of their own, or an ordinary race without a team name (it may be a namesake)
+        const name = normName(team);
+        let id = ids.get(r.year + "=" + team) ?? ids.get(r.year + " " + name) ?? ids.get(name);
+        for (const m of merges) if (id === m.from && r.year < m.effective) id = m.into;
+        const key = id === undefined ? name : "#" + id;
+        let t = teams.get(key);
+        if (!t) teams.set(key, (t = { key, name: team, newest: day, scoredOutside: false, seasons: new Map() }));
+        else if (day > t.newest) Object.assign(t, { name: team, newest: day });
+        if (!NATIONAL_TEAMS.has(r.class ?? "")) t.scoredOutside = true;
+        let season = t.seasons.get(year);
+        if (!season) t.seasons.set(year, (season = new Map()));
+        let cell = season.get(week);
+        if (!cell) season.set(week, (cell = { points: 0, races: new Map() }));
+        cell.points = Math.round((cell.points + w.points) * 100) / 100;
+        cell.races.set(r.name, Math.round(((cell.races.get(r.name) ?? 0) + w.points) * 100) / 100);
+        years.add(year);
+      }
+    }
+  }
+  const seasons = [...years].sort((a, b) => a - b).slice(-3);
+  // a name seen only at the championships of countries is a country the table writes differently, not a team
+  const list = [...teams.values()].filter((t) => t.scoredOutside && seasons.some((y) => t.seasons.has(y)));
+  return { seasons, teams: list.sort((a, b) => a.name.localeCompare(b.name)) };
+}
+
+/** A team's points in one year. */
+export function seasonPoints(team: TeamWeeks, year: number): number {
+  return Math.round([...(team.seasons.get(year)?.values() ?? [])].reduce((s, w) => s + w.points, 0) * 100) / 100;
+}
+
+/** The weeks in which the team scored in any of the years, one line each, as a Markdown table. */
+export function weeklyMarkdown(team: TeamWeeks, seasons: number[]): string {
+  const NL = String.fromCharCode(10);
+  const num = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const latest = seasons[seasons.length - 1]!;
+  const weeks = [...new Set(seasons.flatMap((y) => [...(team.seasons.get(y)?.keys() ?? [])]))].sort((a, b) => a - b);
+  const cell = (y: number, w: number) => (team.seasons.get(y)?.has(w) ? num(team.seasons.get(y)!.get(w)!.points) : "-");
+  return [
+    "|Week (days in " + latest + ")|" + seasons.join("|") + "|",
+    "|:-|" + seasons.map(() => "-:").join("|") + "|",
+    ...weeks.map((w) => "|" + w + " (" + weekDays(latest, w) + ")|" + seasons.map((y) => cell(y, w)).join("|") + "|"),
+    "|**Total**|" + seasons.map((y) => "**" + num(seasonPoints(team, y)) + "**").join("|") + "|",
+  ].join(NL);
 }

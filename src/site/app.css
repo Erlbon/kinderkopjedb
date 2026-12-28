@@ -32,7 +32,7 @@ p.warn{margin:8px 0}
 .steps li{margin:6px 0}
 .steps a.btn{display:inline-block}
 .err,#msg.err{color:var(--err);white-space:pre-wrap}
-fieldset{border:1px solid var(--line);border-radius:6px;margin:8px 0}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:8px 0;min-width:0}
 #layoutlist li{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin:4px 0}
 #layoutlist li.off{opacity:.55}
 #layoutlist li.over{border-color:var(--acc)}
@@ -74,4 +74,19 @@ td.seg button.on.seg-unknown{background:var(--mut);color:var(--on-mut);border-co
 .ic .f{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5}
 tr.detail td{background:var(--card);padding:6px 10px 8px 34px;font-size:13px;color:var(--mut)}
 tr.detail div{margin:2px 0}
+:root{--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme:dark){:root{--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+#weekteam{max-width:72vw}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:640px;height:auto}
+.chart text{fill:var(--mut);font:11px system-ui,sans-serif}
+.chart text.ink{fill:var(--fg)}
+.chart text.big{fill:var(--fg);font-size:13px;font-weight:600}
+.chart line{stroke:var(--line)}
+.chart path.line{fill:none;stroke-width:2;stroke-linejoin:round}
+.chart path.hot{filter:brightness(1.2)}
+.chart circle{stroke:var(--card);stroke-width:2}
+.chart rect.hit{fill:transparent}
+.tip{position:fixed;display:none;pointer-events:none;z-index:5;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}
+.key{display:inline-block;width:14px;border-top:2px solid;vertical-align:middle;margin-right:6px}
 button.twist{border:0;background:transparent;color:var(--acc-text);padding:0 6px 0 0;font-size:14px}

@@ -55,6 +55,17 @@ Men's and women's rankings are always apart. **Category** chooses which one you 
 - **Combine merged teams for earlier seasons:** Lotto and Intermarché-Wanty merged for 2026. With this option, the seasons before 2026 show
   the points of the two teams together. The rank is the place that the total would have.
 
+## Points per week
+
+Below the tables, choose a team. The page draws its points in each week of the last three years that have race results, and the running
+total of each year. It uses the race results that you captured on the Collect page. **Copy markdown** copies the weeks as a table.
+
+- **Every point of the riders of the team counts,** also the points they scored for their country. So a total can be higher than the UCI
+  team ranking, which counts only the best riders of a team.
+- **Only captured races count.** For example, a national championship that you did not capture is missing.
+- **Load the team rankings too.** Then a team that changes its name stays one team.
+- **Category** and **Combine merged teams for earlier seasons** also apply here.
+
 ## WorldTeams and ProTeams
 
 WorldTeams (WT) and ProTeams (PT) are the two highest levels of teams. The rankings of DataRide do not show the level.
