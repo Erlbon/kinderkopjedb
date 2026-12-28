@@ -164,4 +164,14 @@ describe("points per week", () => {
     expect(md).toContain("|39 (22-28 Sep)|-|100|");
     expect(isoWeek("2024-12-31")).toEqual([2025, 1]);
   });
+
+  it("with a limit counts only the team's highest scorers, picked anew each year", () => {
+    const c = emptyCube();
+    addCapture(c, { format: "racethreads-capture/1", competitions: [race(1, "2024-03-20", "1.UWT"), race(2, "2025-03-19", "1.UWT")] });
+    const pair = (holm: number, lund: number) => [line("TEAM", holm), { ...line("TEAM", lund), rank: 2, rider: "LUND Ole" }];
+    addCapture(c, { format: "racethreads-capture/1", eventResults: [pair(10, 4), pair(3, 8)].map((rows, i) => ({ competitionId: i + 1, eventId: 101 + i, heading: "x", totalRows: 2, rows })) });
+    fillRaceDates(c);
+    const { seasons, teams } = weeklyPoints(c, "ME", [], 1);
+    expect(seasons.map((y) => seasonPoints(teams[0]!, y))).toEqual([10, 8]);
+  });
 });

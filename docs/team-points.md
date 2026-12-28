@@ -62,6 +62,8 @@ total of each year. It uses the race results that you captured on the Collect pa
 
 - **Every point of the riders of the team counts,** also the points they scored for their country. So a total can be higher than the UCI
   team ranking, which counts only the best riders of a team.
+- **As the UCI team ranking counts:** tick this box to count only the best riders of the team in each year: 20 for men, 8 for women. These
+  are the riders with the most points in that year. The total can still differ from the ranking, for example when you did not capture a race.
 - **Only captured races count.** For example, a national championship that you did not capture is missing.
 - **Load the team rankings too.** Then a team that changes its name stays one team.
 - **Category** and **Combine merged teams for earlier seasons** also apply here.

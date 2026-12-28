@@ -228,12 +228,16 @@ function ridesForCountry(w: ResultRow): boolean {
   return !!country && !!team && (country === team || country.endsWith(" " + team)); // "KOREA" is South Korea
 }
 
+/** Riders the UCI team ranking counts per team (road regulations, articles 2.10.004 for men and 2.10.014 for women). */
+export const UCI_BEST_RIDERS: Record<Category, number> = { ME: 20, WE: 8 };
+
 /**
- * Points per team and ISO week, for the last three years with results, the way the UCI counts a team: every point of its
- * riders. A rider's points for a national team, and championship points without a team name, count for the team the
- * rider scored for nearest in time that season. The team rankings, when loaded, keep a renamed team as one team.
+ * Points per team and ISO week, for the last three years with results. A rider's points for a national team, and
+ * championship points without a team name, count for the team the rider scored for nearest in time that season. The
+ * team rankings, when loaded, keep a renamed team as one team. `best` limits each year to that many of the team's
+ * highest-scoring riders; without it every rider counts.
  */
-export function weeklyPoints(cube: Cube, category: Category, merges: Merge[] = []): { seasons: number[]; teams: TeamWeeks[] } {
+export function weeklyPoints(cube: Cube, category: Category, merges: Merge[] = [], best = Infinity): { seasons: number[]; teams: TeamWeeks[] } {
   const cat = new Map((cube.queue ?? []).map((q) => [q.uciId, q.category ?? "ME"]));
   const results = (cube.raceResults ?? []).filter((r) => (cat.get(r.uciId) ?? "ME") === category);
   // the team names each rider scored under, with the day
@@ -259,7 +263,8 @@ export function weeklyPoints(cube: Cube, category: Category, merges: Merge[] = [
     for (const t of [...s.teams].sort((a, b) => a.points - b.points)) ids.set(s.season + "=" + t.name, t.teamId).set(s.season + " " + normName(t.name), t.teamId).set(normName(t.name), t.teamId);
   }
 
-  const teams = new Map<string, TeamWeeks & { newest: string; scoredOutside: boolean }>();
+  type Score = { week: number; race: string; points: number };
+  const teams = new Map<string, TeamWeeks & { newest: string; scoredOutside: boolean; scores: Map<number, Map<string, Score[]>> }>(); // year -> rider
   const years = new Set<number>();
   for (const r of results) {
     for (const c of r.classifications) {
@@ -279,17 +284,30 @@ export function weeklyPoints(cube: Cube, category: Category, merges: Merge[] = [
         for (const m of merges) if (id === m.from && r.year < m.effective) id = m.into;
         const key = id === undefined ? name : "#" + id;
         let t = teams.get(key);
-        if (!t) teams.set(key, (t = { key, name: team, newest: day, scoredOutside: false, seasons: new Map() }));
+        if (!t) teams.set(key, (t = { key, name: team, newest: day, scoredOutside: false, scores: new Map(), seasons: new Map() }));
         else if (day > t.newest) Object.assign(t, { name: team, newest: day });
         if (!NATIONAL_TEAMS.has(r.class ?? "")) t.scoredOutside = true;
-        let season = t.seasons.get(year);
-        if (!season) t.seasons.set(year, (season = new Map()));
-        let cell = season.get(week);
-        if (!cell) season.set(week, (cell = { points: 0, races: new Map() }));
-        cell.points = Math.round((cell.points + w.points) * 100) / 100;
-        cell.races.set(r.name, Math.round(((cell.races.get(r.name) ?? 0) + w.points) * 100) / 100);
+        let riders = t.scores.get(year);
+        if (!riders) t.scores.set(year, (riders = new Map()));
+        const who = w.nation + "|" + w.rider;
+        let list = riders.get(who);
+        if (!list) riders.set(who, (list = []));
+        list.push({ week, race: r.name, points: w.points });
         years.add(year);
       }
+    }
+  }
+  const total = (list: Score[]) => list.reduce((sum, x) => sum + x.points, 0);
+  for (const t of teams.values()) {
+    for (const [year, riders] of t.scores) {
+      const season = new Map<number, WeekPoints>();
+      for (const x of [...riders.values()].sort((a, b) => total(b) - total(a)).slice(0, best).flat()) {
+        let cell = season.get(x.week);
+        if (!cell) season.set(x.week, (cell = { points: 0, races: new Map() }));
+        cell.points = Math.round((cell.points + x.points) * 100) / 100;
+        cell.races.set(x.race, Math.round(((cell.races.get(x.race) ?? 0) + x.points) * 100) / 100);
+      }
+      t.seasons.set(year, season);
     }
   }
   const seasons = [...years].sort((a, b) => a - b).slice(-3);

@@ -2,6 +2,7 @@ import lineageYaml from "../../../data/cube/team-lineage.yaml";
 import seasonsYaml from "../../../data/cube/seasons.yaml";
 import {
   CATEGORY_NAMES,
+  UCI_BEST_RIDERS,
   beatenByLowerLevel,
   beatenMarkdown,
   combineMerged,
@@ -214,16 +215,19 @@ export function initTeams(store: Store): void {
 
   function weekly(): void {
     const merges = category() === "ME" && $<HTMLInputElement>("cubecombine").checked ? lineage.merges : [];
-    const { seasons: years, teams } = weeklyPoints(store.cube, category(), merges);
+    const limit = UCI_BEST_RIDERS[category()];
+    $("weekucin").textContent = String(limit);
+    const { seasons: years, teams } = weeklyPoints(store.cube, category(), merges, $<HTMLInputElement>("weekuci").checked ? limit : undefined);
     const select = $<HTMLSelectElement>("weekteam");
     const out = $("weekout");
+    const shown = select.value; // ticking the box must not jump to another team
     select.replaceChildren(...teams.map((t) => el("option", { value: t.key, textContent: t.name })));
     if (!teams.length) {
       out.replaceChildren(el("p", { class: "mut", textContent: "No race results yet. Capture them on the Collect page, or open your captured files here." }));
       return;
     }
     const latest = years[years.length - 1]!;
-    const wanted = tick(remembered());
+    const wanted = tick(remembered()) ?? shown;
     const team = teams.find((t) => t.key === wanted) ?? teams.reduce((a, b) => (seasonPoints(b, latest) > seasonPoints(a, latest) ? b : a));
     select.value = team.key;
     const weeksOf = (y: number) => teams.flatMap((t) => [...(t.seasons.get(y)?.keys() ?? [])]);
@@ -244,6 +248,7 @@ export function initTeams(store: Store): void {
     tick(remembered(), $<HTMLSelectElement>("weekteam").value);
     weekly();
   };
+  $("weekuci").onchange = weekly;
 
   function refresh(): void {
     $("cubemsg").textContent = summary();
