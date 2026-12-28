@@ -27,6 +27,7 @@ import {
   hasEventList,
   isComplete,
   isOtherCategory,
+  isTeamEvent,
   mergeEvents,
   missingJerseyEvents,
   nextPageToOpen,
@@ -418,12 +419,13 @@ import {
   async function readEventIn(doc, pathname, search, c, say) {
     var last = null;
     var pages = await pageThrough(doc, realEnv, {
-      maxPages: 4,
+      maxPages: 20, // a big team time trial has five
       pause: 1200,
       stop: stop,
       again: function (ev) {
-        // the next page can hold more points only when every row on this page scored
-        return !!ev && ev.rows.length >= PAGE_SIZE;
+        // the next page can hold more points only when every row on this page scored, except in a team event,
+        // where riders without points stand between riders with points: there the whole table is read
+        return !!ev && (ev.rows.length >= PAGE_SIZE || isTeamEvent(ev.heading));
       },
       progress: say,
       read: function () {

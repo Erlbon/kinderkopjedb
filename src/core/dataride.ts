@@ -37,6 +37,12 @@ export function raceKind(name: string): RaceKind {
   return "road";
 }
 
+/** A team time trial or a relay: a team's riders share one place, so riders without points stand between riders with points. */
+export function isTeamEvent(name: string): boolean {
+  const kind = raceKind(name);
+  return kind === "ttt" || kind === "relay";
+}
+
 /** A Category filter that names some other category (Men Under 23, Women Junior ...), which is not collected. */
 export function isOtherCategory(text: string): boolean {
   const t = text.trim().toLowerCase();
@@ -181,8 +187,7 @@ export function readEventResults(doc: Document, pathname: string, search: string
   const text = clean(body?.textContent);
   const m = /(?:IFrame\s+)?(.{3,160}?)\s+-\s+(\d{1,2}\s+[A-Za-z]{3}(?:\s*-\s*\d{1,2}\s+[A-Za-z]{3})?\s+\d{4})\s+Results/.exec(text);
   const heading = m ? clean(m[1]!.replace(/^IFrame\s+/, "")) : "";
-  const kind = raceKind(heading);
-  const teamEvent = kind === "ttt" || kind === "relay";
+  const teamEvent = isTeamEvent(heading);
 
   const rows: ResultRow[] = [];
   let totalRows = 0;
