@@ -20,7 +20,7 @@
  * Reading the pages is done by src/core/dataride.ts and the clicking by src/core/autopilot.ts, the code the tests cover;
  * the build bundles them here.
  */
-import { expandAll, pageThrough, realEnv, waitFor } from "../src/core/autopilot";
+import { expandAll, findNext, pageThrough, realEnv, waitFor } from "../src/core/autopilot";
 import {
   competitionPagePath,
   eventPagePath,
@@ -441,7 +441,9 @@ import {
     });
     var all = null;
     if (last) for (var k = 0; k < c.eventResults.length; k++) if (c.eventResults[k].eventId === last.eventId) all = c.eventResults[k];
-    return { last: last, all: all, pages: pages };
+    // a team event's table is read to its end, so a "next page" control that can still be pressed means pages are unread
+    var unread = !!last && isTeamEvent(last.heading) && !!findNext(doc);
+    return { last: last, all: all, pages: pages, unread: unread };
   }
 
   // load one DataRide page of this site in a hidden frame and hand its document to `use` once `ready` says it has loaded
@@ -495,6 +497,7 @@ import {
     });
     var got = 0;
     var failed = [];
+    var unread = [];
     for (var n = 0; n < todo.length && !stopped; n++) {
       var e = todo[n];
       say("Page " + (n + 1) + " of " + todo.length + ": " + e.name + " ...");
@@ -510,14 +513,16 @@ import {
       );
       if (r && r.last) got++;
       else failed.push(e.name);
+      if (r && r.unread) unread.push(e.name);
       if (n + 1 < todo.length && !stopped) await realEnv.sleep(FRAME_PAUSE);
     }
     overlay(
       (stopped ? "Stopped. " : "Done. ") + "Read " + got + " of " + todo.length + " missing pages of this race." +
-        (failed.length ? " These did not load and are still missing: " + failed.join(", ") + "." : ""),
+        (failed.length ? " These did not load and are still missing: " + failed.join(", ") + "." : "") +
+        (unread.length ? " Not all pages of the table were read for: " + unread.join(", ") + ". Open each one and press the bookmark there." : ""),
       c,
       false,
-      { todo: competitionId, next: !stopped && !failed.length },
+      { todo: competitionId, next: !stopped && !failed.length && !unread.length },
     );
   }
 
@@ -609,12 +614,14 @@ import {
         });
         return;
       }
-      var complete = ev.all && isComplete(ev.all);
+      var complete = ev.all && !ev.unread && isComplete(ev.all);
       overlay(
         (stopped ? "Stopped. " : "") + "Captured " + (ev.all ? ev.all.rows.length : 0) + " point-scoring rows from " + ev.pages + " page" + (ev.pages === 1 ? "" : "s") + ". " +
           (complete
             ? "This event is complete."
-            : "The last page I read still had only scoring rows; press again to go on, or the points may end exactly there."),
+            : ev.unread
+              ? "Not all pages of the table were read: press the bookmark again to read on."
+              : "The last page I read still had only scoring rows; press again to go on, or the points may end exactly there."),
         c,
         false,
         { todo: ev.last.competitionId, next: complete && !stopped },
