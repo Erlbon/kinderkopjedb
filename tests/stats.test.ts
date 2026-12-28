@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addCapture, surnameOf, ageByTeam, ageTableMarkdown, raceAgeByYear, yearsWithResults, ageByYear, averageAge, buildRaces, displayName, emptyCube, fiveByFiveMarkdown, finalClassification, topRiders } from "../src/core";
+import { addCapture, surnameOf, ageByTeam, ageTableMarkdown, raceAgeByYear, yearsWithResults, ageByYear, averageAge, buildRaces, displayName, emptyCube, fiveByFiveMarkdown, finalClassification, topRiders, fillRaceDates, isoWeek, seasonPoints, weeklyMarkdown, weeklyPoints } from "../src/core";
 
 const comp = (id: number, name: string, year: number) => ({ id, name, start: year + "-03-20", end: year + "-03-20", year, country: "ITA", class: "1.UWT", inProgress: false, category: "ME" as const });
 const row = (rank: number, rider: string) => ({ rank, rider, team: "T", age: 28, nation: "NED", result: "x", points: 100 - rank });
@@ -142,5 +142,26 @@ describe("average age", () => {
     const teams = ageByTeam(cube(), 2025, "ME", 1);
     expect(teams.map((t) => [t.label, t.average])).toEqual([["Team A", (20 + 30 + 22) / 3], ["Team B", 40]]);
     expect(ageByTeam(cube(), 2025, "ME", 4)).toEqual([]); // nobody has four results
+  });
+});
+
+describe("points per week", () => {
+  const race = (id: number, start: string, cls: string) => ({ id, name: "Race " + id, start, end: start, year: Number(start.slice(0, 4)), country: "ITA", class: cls, inProgress: false, category: "ME" as const });
+  const line = (team: string, points: number) => ({ rank: 1, rider: "HOLM Per", team, age: 25, nation: "NOR", result: "x", points });
+  const ranking = (season: string, name: string) => ({ key: season, rankingTypeId: 2, categoryId: 22, season, date: season + "-10-20", momentId: null, total: 1, rows: [{ rank: 1, name, code: "AAA", nation: "NOR", points: 100, objectId: 7, momentId: null }] });
+
+  it("keeps a renamed team as one, and counts a rider's points for his country for his team, not his points without a team in an ordinary race", () => {
+    const c = emptyCube();
+    addCapture(c, { format: "racethreads-capture/1", competitions: [race(1, "2024-03-20", "1.UWT"), race(2, "2025-03-19", "1.UWT"), race(3, "2025-09-28", "CM"), race(4, "2025-05-01", "1.2")], snapshots: [ranking("2024", "OLD NAME"), ranking("2025", "NEW NAME")] });
+    const rows = [line("OLD NAME", 10), line("NEW NAME", 20.5), line("NORWAY", 100), line("", 5)];
+    addCapture(c, { format: "racethreads-capture/1", eventResults: rows.map((r, i) => ({ competitionId: i + 1, eventId: 101 + i, heading: "x", totalRows: 1, rows: [r] })) });
+    fillRaceDates(c); // as the database does on every save: these events have no date of their own
+    const { seasons, teams } = weeklyPoints(c, "ME");
+    expect(teams.map((t) => t.name)).toEqual(["NEW NAME"]);
+    expect(seasons.map((y) => seasonPoints(teams[0]!, y))).toEqual([10, 120.5]);
+    const md = weeklyMarkdown(teams[0]!, seasons);
+    expect(md).toContain("|12 (17-23 Mar)|10|20.5|");
+    expect(md).toContain("|39 (22-28 Sep)|-|100|");
+    expect(isoWeek("2024-12-31")).toEqual([2025, 1]);
   });
 });
