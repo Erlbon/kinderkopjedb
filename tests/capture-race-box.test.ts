@@ -88,8 +88,9 @@ function fakeLocalStorage(start: Record<string, string>, quota = Infinity) {
 
 const settle = () => new Promise((r) => setTimeout(r, 50));
 
-async function pressBookmark(pathname: string, search = "", o: { body?: string; storage?: ReturnType<typeof fakeLocalStorage>; idb?: ReturnType<typeof fakeIndexedDB> } = {}) {
+async function pressBookmark(pathname: string, search = "", o: { body?: string; prepare?: (d: Document) => void; storage?: ReturnType<typeof fakeLocalStorage>; idb?: ReturnType<typeof fakeIndexedDB> } = {}) {
   const { document } = parseHTML("<!doctype html><html><head></head><body>" + (o.body ?? "") + "</body></html>");
+  o.prepare?.(document);
   const localStorage = o.storage ?? fakeLocalStorage({ "racethreads-capture-uci": JSON.stringify(collection) });
   const location = { pathname, search, hash: "", href: "https://dataride.uci.ch" + pathname + search };
   const timers: (() => void)[] = [];
@@ -187,6 +188,23 @@ describe("where the capture bookmark keeps the collection", () => {
     // and the next press finds it there
     const again = await pressBookmark("/iframe/CompetitionResults/2", "", { storage, idb });
     expect(again.box()).toContain("1 event results");
+  });
+
+  it("reads the whole table of a team time trial, although a rider without points stands on its first page", async () => {
+    const idb = fakeIndexedDB();
+    const table = EVENT.replace("Stage 1 -", "Team Time Trial -") + '<a title="Go to the next page" id="next"></a>';
+    await pressBookmark("/iframe/EventResults/21", "?competitionId=2&disciplineId=10", {
+      body: table,
+      idb,
+      // the table's second page, shown by its "next page" button
+      prepare: (d) =>
+        d.getElementById("next")!.addEventListener("click", () => {
+          d.querySelector("tbody")!.innerHTML = row(2, "SECOND PAGE Rider", "5");
+          d.getElementById("next")!.classList.add("k-state-disabled");
+        }),
+    });
+    const saved = idb.stores.get("kv")!.get("racethreads-capture-uci") as { eventResults: { rows: { rider: string }[] }[] };
+    expect(saved.eventResults[0]!.rows.map((r) => r.rider)).toEqual(["ONE Rider", "TWO Rider", "SECOND PAGE Rider"]);
   });
 
   it("opens the next page only after the collection is written", async () => {
