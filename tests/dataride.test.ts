@@ -135,6 +135,14 @@ describe("an event page", () => {
     // the 40 rows of page one all scored, page two went on past the last scoring row: nothing more to capture
     expect(isComplete({ rows: new Array(40).fill(0), totalRows: r.totalRows })).toBe(true);
   });
+  it("gives a team time trial's riders the team named on the ranked row above them", () => {
+    const under = (rider: string, pts: string) => row(1, 0, rider, "NOR", "", 25, "x", pts).replace('<td class="text-right">1</td>', '<td class="text-right"></td>');
+    // the named rider scored nothing, the second block has no team name at all
+    const table = "<tbody>" + [row(1, 1, "A ONE", "NOR", "TEAM A", 25, "x", ""), under("B TWO", "5"), row(2, 2, "C THREE", "DEN", "", 26, "x", "3"), under("D FOUR", "3")].join("\n") + "</tbody>";
+    const teams = (name: string) => readEventResults(doc(EVENT.replace(/<tbody>[\s\S]*<\/tbody>/, table).replace("Individual Road Race", name)), "/iframe/EventResults/1", "?competitionId=2")!.rows.map((w) => w.team);
+    expect(teams("Team Time Trial")).toEqual(["TEAM A", "", ""]);
+    expect(teams("Individual Road Race")).toEqual(["", "", ""]);
+  });
   it("reads the heading without the page's scripts", () => {
     const withScript = EVENT.replace("<body>", "<body><script>$(document).on('keydown', 'input', function(e) { if (e.which) { e.preventDefault(); } });</script>");
     expect(readEventResults(doc(withScript), "/iframe/EventResults/374263", "?competitionId=77536")!.heading).toBe("Giro del Veneto Individual Road Race");

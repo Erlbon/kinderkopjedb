@@ -175,9 +175,19 @@ export function readEventResults(doc: Document, pathname: string, search: string
   const heads = Array.from(table.querySelectorAll("th")).map((h) => clean(h.textContent).toLowerCase());
   const col = (name: string) => heads.indexOf(name);
 
+  // "Giro del Veneto Individual Road Race - 14 Oct 2026 Results": the page's heading (read without the page's scripts)
+  const body = doc.body?.cloneNode(true) as HTMLElement | undefined;
+  for (const x of Array.from(body?.querySelectorAll("script, style") ?? [])) x.remove();
+  const text = clean(body?.textContent);
+  const m = /(?:IFrame\s+)?(.{3,160}?)\s+-\s+(\d{1,2}\s+[A-Za-z]{3}(?:\s*-\s*\d{1,2}\s+[A-Za-z]{3})?\s+\d{4})\s+Results/.exec(text);
+  const heading = m ? clean(m[1]!.replace(/^IFrame\s+/, "")) : "";
+  const kind = raceKind(heading);
+  const teamEvent = kind === "ttt" || kind === "relay";
+
   const rows: ResultRow[] = [];
   let totalRows = 0;
   let lastRank = 0;
+  let rankedTeam = "";
   for (const tr of Array.from(table.querySelectorAll("tbody tr"))) {
     const tds = Array.from(tr.querySelectorAll("td"));
     if (tds.length < heads.length) continue;
@@ -189,11 +199,15 @@ export function readEventResults(doc: Document, pathname: string, search: string
     const points = parseFloat(clean(left ? left.textContent + (pointsCell?.querySelector(".uci-points-right")?.textContent ?? "") : pointsCell?.textContent).replace(",", "."));
     const rank = parseInt(cell("rank"), 10);
     if (rank > lastRank) lastRank = rank;
+    // a team time trial names each team once per table page, on its ranked row: the riders under it have no rank and no team
+    let team = cell("team");
+    if (rank > 0) rankedTeam = team;
+    else if (teamEvent && !team) team = rankedTeam;
     if (!(points > 0)) continue;
     rows.push({
       rank: rank > 0 ? rank : null,
       rider: cell("rider"),
-      team: cell("team"),
+      team,
       age: parseInt(cell("age"), 10) || null,
       nation: cell("nation"),
       result: cell("result"),
@@ -201,15 +215,10 @@ export function readEventResults(doc: Document, pathname: string, search: string
     });
   }
 
-  // riders of a team time trial share the team's rank, so only the pager says how far the table was read: "41 - 80 of 183 items"
+  // most riders of a team time trial have no rank of their own, so only the pager says how far the table was read: "41 - 80 of 183 items"
   const reached = Number(/-\s*(\d+)\s+of\s+[\d,]+\s+items/i.exec(clean(doc.querySelector(".k-pager-info")?.textContent))?.[1] ?? 0);
 
-  // "Giro del Veneto Individual Road Race - 14 Oct 2026 Results": the page's heading (read without the page's scripts)
-  const body = doc.body?.cloneNode(true) as HTMLElement | undefined;
-  for (const x of Array.from(body?.querySelectorAll("script, style") ?? [])) x.remove();
-  const text = clean(body?.textContent);
-  const m = /(?:IFrame\s+)?(.{3,160}?)\s+-\s+(\d{1,2}\s+[A-Za-z]{3}(?:\s*-\s*\d{1,2}\s+[A-Za-z]{3})?\s+\d{4})\s+Results/.exec(text);
-  const out: DrEventResult = { competitionId, eventId, heading: m ? clean(m[1]!.replace(/^IFrame\s+/, "")) : "", totalRows: Math.max(totalRows, lastRank, reached), rows };
+  const out: DrEventResult = { competitionId, eventId, heading, totalRows: Math.max(totalRows, lastRank, reached), rows };
   const when = m ? parseUciDates(m[2]!) : undefined;
   if (when) out.date = when.start;
   return out;
