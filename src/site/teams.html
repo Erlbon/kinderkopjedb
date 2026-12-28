@@ -39,8 +39,11 @@
   <div id="cubeout"></div>
 </fieldset>
 <fieldset>
-  <legend class="mut">Points per week: one team, the last three years with race results, in the category chosen above. All points of the team's riders count, also when they rode for their country. Only the races you have loaded are counted. The UCI team ranking counts only a team's best riders, so it can be lower.</legend>
-  <div class="row"><label>Team <select id="weekteam"></select></label></div>
+  <legend class="mut">Points per week: one team, the last three years with race results, in the category chosen above. All points of the team's riders count, also when they rode for their country. Only the races you have loaded are counted. The UCI team ranking counts only a team's best riders: tick the box to count the same way.</legend>
+  <div class="row">
+    <label>Team <select id="weekteam"></select></label>
+    <label><input id="weekuci" type="checkbox"> As the UCI team ranking counts: only the <span id="weekucin">20</span> best riders of each year</label>
+  </div>
   <div id="weekout"></div>
 </fieldset>
 <fieldset>
