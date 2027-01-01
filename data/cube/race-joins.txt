@@ -1,0 +1,209 @@
+# Races that changed their name, one line per race (read by scripts/build-beta.mjs --aliases). Decided 29 Dec 2026.
+Altez GP Oetingen p/b Lotto = GP Oetingen = Ixina GP Oetingen p/b Lotto = GP Oetingen by St Feuillien = IXINA Leeuw-Oetingen p/b Lotto
+Volta NXT Classic = NXT Classic
+BinckBank Tour = Benelux Tour = Renewi Tour
+Critérium du Dauphiné = Tour Auvergne - Rhône-Alpes
+Primus Classic = SUPER 8 Classic = Flandrien 0.0 Classic
+Eurométropole Tour = Circuit Franco-Belge
+Volta Limburg Classic = NXT Classic
+NIBC Tour of Holland = Eneco Tour
+Saudi Tour = AlUla Tour
+Grosser Preis des Kantons Aargau = GP Gippingen
+Simac Omloop der Kempen = VDL Omloop der Kempen
+International Rhodes Grand Prix = Rhodes GP
+International Tour of Rhodes = Tour of Rhodes Powered by Rodos Palace
+Henryk LASAK Memorial = Memorial Henryka Łasaka
+Turul Romaniei = Tour of Romania
+Courts Mamouth Classique de l'ìle Maurice = Classique of Mauritius
+2 Districtenpijl - Ekeren-Deurne = Districtenpijl - Ekeren-Deurne
+Simac Ladies Tour = Eneco Tour Women
+Tour Cycliste Féminin International de l'Ardèche = Faun Tour Femmes
+Healthy Ageing Tour = Bloeizone Fryslan
+Women's Tour = Tour of Britain Women
+Ladies Tour of Norway = Tour of Scandinavia
+ZLM Omloop der Kempen Ladies = Simac Omloop der Kempen Ladies
+La Picto - Charentaise = La Picto en Nouvelle-Aquitaine
+2 Districtenpijl - Ekeren-Deurne = Argenta Classic - Deurne
+GP Eco-Struct/Thompson/Security Tools = GP Eco-Struct
+Giro d'Italia Donne = Giro d'Italia Internazionale Femminile = Giro d'Italia Women
+Pionera Race-SCV = Pionera Race
+Tour de Romandie Féminin = Tour de Romandie
+Strade Bianche Donne = Strade Bianche
+Brabantse Pijl dames = De Brabantse Pijl - La Flèche Brabançonne = Brabantse Pijl
+Santos Women's Tour Down Under = Santos Tour Down Under
+Tour of Guangxi Women's WorldTour = Gree-Tour of Guangxi = Tour of Guangxi
+Lloyds Tour of Britain Women = Tour of Britain Women
+Navarra Women's Elite Classics = Navarra Women's Elite classic
+Tour of Scandinavia - Battle of the North = Tour of Scandinavia
+Grand Prix Surf City El Salvador = Grand Prix Surf City
+Walmart Joe Martin Stage Race = Joe Martin Stage Race
+Paris-Roubaix Femmes avec Zwift = Paris-Roubaix Femmes
+Oxyclean Classic Brugge-De Panne = Classic Brugge-De Panne = EXTERIOO CLASSIC BRUGGE - DE PANNE = AG Driedaagse Brugge-De Panne = MINERVA CLASSIC BRUGGE - DE PANNE = Ronde Van Brugge - Tour of Bruges
+Bretagne Ladies Tour CERATIZIT = Bretagne Ladies Tour
+Ronde van Vlaanderen / Tour des Flandres = Ronde van Vlaanderen - Tour des Flandres = Ronde van Vlaanderen
+Ford RideLondon Classique = RideLondon Classique
+Omloop Het Nieuwsblad-vrouwen elite / Circuit Het Nieuwsblad-Femmes Elite = Omloop Het Nieuwsblad = Omloop Het Nieuwsblad Elite = Omloop Nieuwsblad
+Trophée des Grimpeuses Vresse-sur-Semois = Trophée des Grimpeuses
+Danilith Nokere Koerse WE = Danilith Nokere Koerse
+Elmos Dwars door het Hageland = Duracell Dwars door het Hageland = Dwars door het Hageland
+Vuelta España Femenina by Carrefour.es = Vuelta España Femenina
+Veenendaal - Veenendaal Classic = Veenendaal - Veenendaal
+Volta a Portugal Feminina - Cofidis = Volta a Portugal Feminina
+Lotto Grand Prix de Wallonie Dames = Grisette Grand Prix de Wallonie = St Feuillien Grand Prix de Wallonie = Grand Prix de Wallonie Dames
+Vuelta Ciclista Andalucia Ruta Del Sol = Vuelta Ciclista Andalucia Elite Women
+Volta Ciclista a Catalunya Femenina = Volta Ciclista a Catalunya
+2026 UCI Road World Championships = Championnats du Monde Route UCI / UCI Road World Championships = UCI Road and Para-cycling Road World Championships - Road = 2023 UCI Cycling World Championships - Road = UCI Road World Championships
+Gran Premio Della Liberazione Donne = GRAN PREMIO DELLA LIBERAZIONE
+Argenta Classic - 2 Districtenpijl Ekeren-Deurne = Districtenpijl - Ekeren-Deurne = Argenta Classic - Deurne
+CERATIZIT Festival Elsy Jacobs à Garnich = Festival Elsy Jacobs à Garnich
+CERATIZIT Festival Elsy Jacobs à Luxembourg = Ceratizit Festival Elsy Jacobs = Festival Elsy Jacobs à Luxembourg
+Classic Lorient Agglomération - CERATIZIT = Classic Lorient Agglomération - Trophée Ceratizit = GP de Plouay - Lorient Agglomération Trophée WNT = GP de Plouay - Lorient- Agglomération Trophée CERATIZIT = Classic Lorient Agglomération
+UEC Road European Championships 2026 = UEC Road European Championships 2023 - Drenthe (NED) = UEC Road European Championships 2024 - Limburg (BEL) = UEC Road European Championships 2025 - Drôme-Ardèche = UEC Road European Championships
+Cadel Evans Great Ocean Road Race - Elite Women's Race = Cadel Evans Great Ocean Road Race - Women
+National Road Championships - Poland (WE) = National Road Championships - Poland
+National Road Championships - New Zealand (WE) = National Road Championships - New Zealand
+CIC-Tour Féminin International des Pyrénées = Tour Féminin International des Pyrénées = CIC-Tour Féminin des Pyrénées
+National Road Championships - Switzerland (IRR) = National Road Championships - Switzerland
+Premondiale Giro Toscana Int. Femminile - Memorial Michela Fanini = Giro Toscana Int. Femminile - Memorial Michela Fanini
+Setmana Valenciana-Volta Comunitat Valenciana Fémines = Setmana Ciclista-Volta Comunitat Valenciana Fèmines = IV Setmana Ciclista Valenciana - Vuelta Comunidad Valenciana Feminas = V Setmana Ciclista Valenciana - Vuelta Comunitat Valenciana Feminas = Setmana Ciclista Volta Femenina de la Comunitat Valenciana
+FENIX Omloop van het Hageland = Spar - Omloop van het Hageland - Tienen - Tielt-Winge = Craywinckelhof - Omloop van het Hageland = FENIX-EKOÏ Omloop van het Hageland
+Le Samyn des Dames = Beobank Samyn Ladies
+La Flèche Wallonne Féminine = La Flèche Wallonne Femmes
+Gent-Wevelgem In Flanders Fields = In Flanders Fields - In Wevelgem
+Konvert Koerse = Konvert Kortrijk Koerse
+Umag Trophy LADIES = UMAG Classic Ladies
+Poreč Trophy LADIES = POREČ Classic Ladies
+Vuelta Extremadura Féminas = Vuelta a Extremadura Femenina
+Women's Cycling Grand Prix Stuttgart & Region = Women’s Cycling Grand Prix Region Stuttgart
+The Princess Maha Chackri Sirindhorns Cup Womens Tour of Thailand = The Princess Maha Chackri Sirindhorn's Cup "Women's Tour of Thailand" = The Princess Maha Chakri Sirindhorns Cup "Women's Tour of Thailand"
+Ceratizit Madrid Challenge by La Vuelta = Ceratizit Challenge by la Vuelta
+CAC African Road Championships = CAC Road Cycling African Championships
+Internationale LOTTO Thüringen Ladies Tour = LOTTO Thüringen Women Cycling Challenge
+Vuelta Internacional Femenina a Guatemala = Vuelta Ciclistica Internacional Femenina a Guatemala
+Belgrade GP Woman Tour = Belgrade GP Women Tour
+Vuelta a Colombia a Femenina = Vuelta a Colombia Femenina
+Tour de Belle Isle en Terre - Kreiz Breizh Elites Dames = Kreiz Breizh Elites Féminin
+Road Elite Caribbean Championships - WE/WU IRR = Caribbean Road Championships -WE IRR = Caribbean Elite Road Cycling Championships - WE IRR
+Road Elite Caribbean Championships - WE/WU ITT = Caribbean Road Championships - WE ITT = Caribbean Elite Road Cycling Championships - WE ITT
+Grand Prix du Morbihan Féminin = Grand Prix du Morbihan Femmes
+Miron Women's WorldTour Ronde van Drenthe = Miron Ronde van Drenthe
+Giro Mediterraneo Rosa = Giro Mediterraneo in Rosa
+Schwalbe Women's One Day Classic = Santos Tour Down Under - Women's One Day Race
+Emakumeen Nafarroako Klasikoa = Emakumeen Nafarroako Women's Elite Classics
+Rhodes GP by Culture & Sports Organization = International Rhodes GP Powered by Mitsis Hotels = Rhodes GP
+60 Puchar MON = Puchar MON
+SD WORX BW Classic = BW Classic
+60. Tour de Serbie = Tour de Serbie
+O Gran Camiño = O Gran Camiño - The Historical Route = Gran Camiño
+17ème Tour Alsace = Tour d'ALSACE = Tour ALSACE
+Gooikse pijl p/b Lotto = Ixina Gooikse Pijl P/B Lotto = Alfasun Gooikse Pijl p/b Lotto = Gooikse Pijl
+Paris-Chauny (classique) = Classique Paris-Chauny = Paris-Chauny
+Trofeo Palma - Palma = Trofeo Playa de Palma - Palma = Trofeo Palma
+Škoda Tour de Maurice = Tour de Maurice
+Trofeo Calvia (Palmanova-Palmanova) = Trofeo Calvia
+Metec Olympia's Tour = Olympia's Tour
+Tour Colombia 2.1 = Tour Colombia
+Tour d'Algérie International de Cyclisme = Tour d'Algérie
+ΔΕΗ INTERNATIONAL TOUR OF HELLAS = ΔΕΗ Tour of Hellas
+Lloyds Tour of Britain Men = Lloyds Bank Tour of Britain Men = Tour of Britain
+Cycling Tour of Albania = Tour of Albania
+Cuarta vuelta BANTRAB = Vuelta BANTRAB
+Giro di Sicilia - Tour of Sicily = Giro di Sicilia
+Etoile de Bessèges - Tour du Gard = Etoile de Bessèges
+68th Tour of Bulgaria = Tour of Bulgaria
+Boucles de la Mayenne - Crédit Mutuel = Boucles de la Mayenne
+Elfstedenronde Brugge = Elfstedenronde
+63 Dookoła Mazowsza = 64 Dookoła Mazowsza = Dookoła Mazowsza
+PETRONAS Le Tour de Langkawi = Le Tour de Langkawi
+Vuelta al Tachira en Bicicleta = Vuelta al Tachira
+Lotto Circuit de Wallonie = Circuit de Wallonie
+Tour du Finistère Pays de Quimper = Tour du Finistère
+Lidl Deutschland Tour = Deutschland Tour
+Tour of Mentougou International Road Cycling Race = Tour of Mentougou
+Oita Urban Classic Road Race = Oita Urban Classic
+Grand Prix Erciyes - Mimar Sinan = Grand Prix Erciyes
+100^ Tre Valli Varesine = Tre Valli Varesine
+Trofeo Ses Salines - Alcudia = Trofeo ses salines - Felanitx = Trofeo Ses Salines
+Grand Prix Antalya Airport City = GP Antalya = Grand Prix Antalya
+Lotto Grand Prix de Wallonie = Grand Prix de Wallonie
+Cycling Tour of Szeklerland = Tour of Szeklerland
+Grand Prix Syedra Ancient City = Syedra Ancient City
+Circuit des Ardennes International = Circuit des Ardennes
+60th Craft Ster van Zwolle = Craft Ster van Zwolle = 61th Craft Ster van Zwolle = Salverda Bouw Ster van Zwolle
+Cup Doltcini - In the footsteps of the Romans = In the footsteps of the Romans
+45e Dorpenomloop Rucphen = 44ste Dorpenomloop Rucphen = Dorpenomloop Rucphen
+Tour Bitwa Warszawska 1920 = Tour Bitwa Warszawska
+Trofeo Città di Brescia - Mem. Rino Fiori = Trofeo Città di Brescia
+Lotto Omloop van het Houtland = Omloop van het Houtland Middelkerke-Lichtervelde = OMLOOP van het HOUTLAND
+Tintrio - Omloop van het Waasland = Omloop van het Waasland
+Veenendaal-Veenendaal Classic = Veenendaal-Veenendaal
+Trofeo Serra de Tramuntana (Lloseta - Deia) = Trofeo Serra Tramuntana (Lloseta - Lloseta) = Trofeo Serra de Tramuntana
+66° TrofeoAlcide Degasperi = TrofeoAlcide De Gasperi = TrofeoAlcide Degasperi
+Lotto Famenne Ardenne Classic = Famenne Ardenne Classic
+Tour des Alpes Maritimes et du Var = 53ème Tour des Alpes Maritimes et du Var = Tour des Alpes-Maritimes
+Maryland Cycling Classic, presented by UnitedHealthcare = Maryland Cycling Classic
+82ª Volta a Portugal em Bicicleta Santander = Volta a Portugal em bicicleta edição especial = Volta a Portugal em Bicicleta
+DSSK (Donostia San Sebastian Klasikoa) = Donostia San Sebastian Klasikoa
+National Road Championships - Czechia (ME) = National Road Championships - Czechia
+56° Giro della Regione Friuli Venezia Giulia = 57° Giro della Regione Friuli Venezia Giulia = Giro della Regione Friuli Venezia Giulia
+National Road Championships - Great Britain (ME) = National Road Championships - Great Britain
+60 Vuelta Ciclistica Internacional a Guatemala = Vuelta a Guatemala = Vuelta Ciclistica Internacional a Guatemala
+76 Grand Prix International de la ville de Nogent-sur-Oise = Grand Prix International de la ville de Nogent-sur-Oise
+The Princess Maha Chakri Sirindhorn's Cup Tour of Thailand 2025 = The Princess Maha Chakri Sirindhorn's Cup Tour of Thailand
+Grande Prémio Beiras e Serra da Estrela = Grande Prêmio Internacional Beiras e Serra da Estrela
+Trofeo Pollença - Port d'Andratx = Trofeo Andratx - Mirador des Colomer (Pollença) = Trofeo Andratx - Mirador des Colomer (Puerto Pollença) = Trofeo Andratx - Pollença
+Grand Prix Cycliste la Marseillaise = Grand Prix Cycliste de Marseille La Marseillaise
+Volta a la Comunitat Valenciana = Volta Comunitat Valenciana
+Clàssica Comunitat Valenciana 1969 - Gran Premi València = Clàssica Comunitat Valenciana 1969 - Gran Premio Valencia = Clàssica Comunitat Valenciana - Gran Premi València
+Vuelta Ciclista a la Región de Murcia "Costa Calida" = Vuelta a la Región de Murcia “Costa Cálida”
+Le Samyn = Ename Samyn Classic
+Trofej Umag - Umag Trophy = UMAG Classic
+Trofej Poreč - Poreč Trophy = POREČ Classic
+Coppa Sabatini - Gran Premio città di Peccioli = Gran Premio città di Peccioli - Coppa Sabatini
+Ruta de la Cerámica - Gran Premio Castellón = Gran Premio Castellón - Ruta de la Cerámica
+La Route d'Occitanie - La Dépêche du Midi = La Route d'Occitanie - CIC
+Mont Ventoux Dénivelé Challenge = CIC - Mont Ventoux
+28° Giro della Provincia di Biella - 82° Torino-Biella = Giro della Provincia di Biella - Torino-Biella
+Tour du Limousin - Nouvelle Aquitaine = Tour du Limousin-Périgord - Nouvelle Aquitaine
+Bretagne Classic - Ouest-France = Bretagne Classic - CIC
+PostNord Danmark Rundt - Tour of Denmark = PostNord Tour of Denmark
+Istarsko Proljeće - Istrian Spring Trophy = Istrian Spring Tour
+E3 Saxo Bank Classic = E3 Saxo Classic
+La Roue Tourangelle Centre Val de Loire - Trophée Groupama Paris Val de Loire = La Roue Tourangelle Centre Val de Loire - Trophée Harmonie Mutuelle = La Roue Tourangelle Centre Val de Loire - Groupama P.V.L.
+GP Adria Mobil = I feel Slovenia VN Adria Mobil
+Vuelta a Castilla y Leon = Clasica Castilla y Leon
+Kahramanmaraş Grand Prix Road Race = Grand Prix Kahramanmaraş
+Grote Prijs Jef Scherens - Rondom Leuven = Tour of Leuven - Memorial Jef Scherens
+La Route Adélie de VItré = Classic Velox Adélie de Vitré
+Coppa Bernocchi - GP BPM = Coppa Bernocchi - GP Banco BPM
+GP Vipava Valley & Crossborder Goriška = GP Goriska & Vipava Valley
+Grote Prijs Rik Van Looy = GP Rik Van Looy
+VDL Groep Omloop der Kempen = VDL Omloop der Kempen
+GP Vorarlberg b/by Radhaus Rankweil = GP Vorarlberg p/b RadHaus Rankweil
+Clásica Terres de l´Ebre = Clàssica Terres de l'Ebre
+Tour of Routhe Salvation = Tour of Route Salvation
+IXINA Classic - Grote Prijs van de Stad Halle = Grote Prijs Stad Halle = Ixina Classic - GP Stad Halle
+Ślężański Mnich VeloBank Bruki & Szutry = Ślężański Mnich - Bruki & Szutry
+Grand Prix de Cotonou = Grand Prix de la ville de Cotonou
+Trofeo Alcudia-Port d'Alcudia = Trofeo Port D'Alcudia - Port D'Alcudia
+GP Manavgat = Grand Prix Velo Manavgat
+Tour Poitou-Charentes en Nouvelle Aquitaine = TPC en Nouvelle-Aquitaine
+Gent-Wevelgem in Flanders Fields = In Flanders Fields - From Middelkerke to Wevelgem
+Vuelta Ciclista al Ecuador = Vuelta Ciclistica al Ecuador
+Circuit Cycliste Sarthe - Pays de la Loire = Région Pays de la Loire Tour
+Road Elite Caribbean Championships - ME/MU IRR = Caribbean Road Championships - ME IRR = Caribbean Elite Road Cycling Championships - ME IRR
+Road Elite Caribbean Championships - ME ITT = Caribbean Road Championships - ME ITT = Caribbean Elite Road Cycling Championships - ME ITT
+Grote Prijs Marcel Kint = Marcel Kint Classic
+Trans-Himalaya Cycling Race = China Xizang Trans-Himalaya
+Grand Prix Ordu = Ordu Coast to Summit
+Volta ao Algarve Cofidis = Volta ao Algarve em Bicicleta
+Kuurne-Bruxelles-Kuurne = Kuurne - Brussel - Kuurne
+Royal Bernard Drome Classic = Faun Drome Classic
+Prueba Villafranca-Ordiziako Klasika = Clásica de Ordizia - Ordiziako Klasikoa
+Cholet - Pays de la Loire = Cholet Agglo Tour
+Classica da Arrabida - Cyclin'Portugal = Troféu Internacional da Arrábida
+Japan Cup Cycle Road Race = Utsunomiya Japan Cup Road Race
+Tour of Qinghai Lake = Tour of Magnificent Qinghai
+Jaén Paraiso Interior = Clásica Jaén
+BEMER Cyclassics = ADAC Cyclassics
+Visit Friesland Elfstedenrace = Betcity Elfstedenrace

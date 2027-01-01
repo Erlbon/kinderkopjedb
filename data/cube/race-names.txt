@@ -1,0 +1,88 @@
+# The name a race is shown under, where the shortest name UCI wrote is old, sponsored or oddly written:
+# "a name UCI wrote = the name shown" (read by scripts/build-beta.mjs --renames). Decided 29 Dec 2026.
+
+# Sponsor, edition number or category taken out
+AG Tour de la Semois = Tour de la Semois
+Betcity Elfstedenrace = Elfstedenrace
+Bretagne Classic - CIC = Bretagne Classic
+CIC - Mont Ventoux = Mont Ventoux
+CIC-Tour Féminin des Pyrénées = Tour Féminin des Pyrénées
+Coppa Bernocchi - GP BPM = Coppa Bernocchi
+Craft Ster van Zwolle = Ster van Zwolle
+Danilith Nokere Koerse = Nokere Koerse
+EPZ Omloop van Borsele = Omloop van Borsele
+Ethias-Tour de Wallonie = Tour de Wallonie
+FENIX Omloop van het Hageland = Omloop van het Hageland
+Faun Drome Classic = Drome Classic
+GP Vorarlberg p/b Radhaus Rankweil = GP Vorarlberg
+Groupama Ladies Race Slovakia = Ladies Race Slovakia
+LOTTO Thüringen Women Cycling Challenge = Thüringen Women Cycling Challenge
+La Roue Tourangelle Centre Val de Loire - Groupama P.V.L. = La Roue Tourangelle
+La Route d'Occitanie - CIC = La Route d'Occitanie
+Cadel Evans Great Ocean Road Race = Cadel Evans Great Ocean Road Race
+Miron Ronde van Drenthe = Ronde van Drenthe
+PostNord Tour of Denmark = Tour of Denmark
+Santos Tour Down Under = Tour Down Under
+Santos Tour Down Under - Women's One Day Race = Tour Down Under One Day Race
+Skoda Tour de Luxembourg = Tour de Luxembourg
+Trofeo Oro in Euro - Women's Bike Race = Trofeo Oro in Euro
+VDL Omloop der Kempen = Omloop der Kempen
+Volta ao Algarve Cofidis = Volta ao Algarve
+ΔΕΗ Tour of Hellas = Tour of Hellas
+
+# The current name
+Ronde Van Brugge - Tour of Bruges = Ronde van Brugge
+Gent-Wevelgem in Flanders Fields = In Flanders Fields
+Festival Elsy Jacobs à Luxembourg = Festival Elsy Jacobs à Luxembourg
+O Gran Camiño - The Historical Route = O Gran Camiño
+Ordu Coast to Summit = Ordu Coast to Summit
+TPC en Nouvelle-Aquitaine = Tour Poitou-Charentes en Nouvelle-Aquitaine
+Tour du Limousin-Périgord - Nouvelle Aquitaine = Tour du Limousin-Périgord
+Tour of Magnificent Qinghai = Tour of Magnificent Qinghai
+Tour of the Gila = Tour of the Gila
+Vuelta a Extremadura Femenina = Vuelta a Extremadura Femenina
+
+# Written plainly
+Cro Race = CRO Race
+Clàssica Terres de l´Ebre = Clàssica Terres de l'Ebre
+Dwars door Vlaanderen / A travers la Flandre = Dwars door Vlaanderen
+GRAN PREMIO DELLA LIBERAZIONE = Gran Premio della Liberazione
+Japan Cup Cycle Road Race = Japan Cup
+La Vuelta Ciclista a España = Vuelta a España
+POREČ Classic = Poreč Classic
+POREČ Classic Ladies = Poreč Classic Ladies
+UMAG Classic = Umag Classic
+UMAG Classic Ladies = Umag Classic Ladies
+Paris-Roubaix Hauts-de-France = Paris-Roubaix
+Paris-Roubaix Femmes Hauts-de-France = Paris-Roubaix Femmes
+TrofeoAlcide De Gasperi = Trofeo Alcide De Gasperi
+Veenendaal - Veenendaal = Veenendaal-Veenendaal
+Vuelta Ciclista Andalucia Elite Women = Vuelta Ciclista Andalucia
+Vuelta al Tachira = Vuelta al Táchira
+Jeux Olympiques / Olympic Games IRR = Olympic Games Road Race
+Jeux Olympiques / Olympic Games ITT = Olympic Games Time Trial
+Caribbean Road Championships - ME - IRR = Caribbean Road Championships - Road Race
+Caribbean Road Championships - ME - ITT = Caribbean Road Championships - Time Trial
+Caribbean Road Championships - WE - IRR = Caribbean Road Championships - Road Race
+Caribbean Road Championships - WE - ITT = Caribbean Road Championships - Time Trial
+
+# Races renamed outright (his cards 305 to 327): the newest name
+Tour Auvergne - Rhône-Alpes = Tour Auvergne - Rhône-Alpes
+Flandrien 0.0 Classic = Flandrien 0.0 Classic
+Circuit Franco-Belge = Circuit Franco-Belge
+NXT Classic = NXT Classic
+Eneco Tour = Eneco Tour
+AlUla Tour = AlUla Tour
+GP Gippingen = GP Gippingen
+Rhodes GP = Rhodes GP
+Tour of Rhodes Powered by Rodos Palace = Tour of Rhodes
+Memorial Henryka Łasaka = Memorial Henryka Łasaka
+Tour of Romania = Tour of Romania
+Classique of Mauritius = Classique of Mauritius
+Faun Tour Femmes = Faun Tour Femmes
+Bloeizone Fryslan = Bloeizone Fryslan
+Tour of Scandinavia = Tour of Scandinavia
+# written by its old name here: "Tour of Britain Women" would also match the men's Tour of Britain
+Women's Tour = Tour of Britain Women
+Simac Omloop der Kempen Ladies = Omloop der Kempen Ladies
+La Picto en Nouvelle-Aquitaine = La Picto en Nouvelle-Aquitaine
