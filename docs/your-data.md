@@ -58,7 +58,7 @@ tabs of the site and press Ctrl+F5.
 2. Press **Delete all data**.
 3. Read the question and press **OK**.
 
-To delete only the captured data, use **Clear rankings and results** on the Teams and points page. It deletes the team rankings, the team
+To delete only the captured data, use **Clear rankings and results** on the Points comparison page. It deletes the team rankings, the team
 levels, the race results and the queue. It keeps the season, the race registry, the race names, the joins and the links.
 
 ## If you lost data
@@ -66,7 +66,7 @@ levels, the race results and the queue. It keeps the season, the race registry, 
 | What happened | What you can do |
 |---|---|
 | You have a saved `.sqlite` file | Open it on the Data page. You get the data of the day when you saved it. |
-| You have the files that the bookmarks downloaded | Open them again on the Teams and points page or the Collect page. |
+| You have the files that the bookmarks downloaded | Open them again on the Points comparison page or the Collect page. |
 | You have no files, but you did not press **Clear collection** | Open DataRide, press the bookmark, and press **Download collection**. The bookmark keeps its own collection in the storage of DataRide. |
 | You have a downloaded `season.yaml` | Copy its text into part 5 of the Threads page and press **Generate threads**. |
 | You have none of these | There is no way back. |

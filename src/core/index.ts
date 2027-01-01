@@ -18,6 +18,7 @@ export * from "./race-page";
 export * from "./dataride";
 export * from "./autopilot";
 export * from "./stats";
+export * from "./browse";
 export * from "./links";
 export * from "./countries";
 export * from "./xlsx";

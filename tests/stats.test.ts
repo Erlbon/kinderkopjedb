@@ -9,11 +9,13 @@ describe("rider names", () => {
     expect(displayName("VAN DER POEL Mathieu")).toBe("Mathieu van der Poel");
     expect(displayName("POGAČAR Tadej")).toBe("Tadej Pogačar");
     expect(displayName("KRAGH ANDERSEN Søren")).toBe("Søren Kragh Andersen");
-    expect(displayName("GROVES Kaden Alexander")).toBe("Kaden Alexander Groves");
+    expect(displayName("JOHANNESSEN Tobias Halland")).toBe("Tobias Halland Johannessen");
     expect(displayName("MCNULTY Brandon")).toBe("Brandon McNulty");
     expect(displayName("VAN AERT Wout")).toBe("Wout van Aert");
     expect(displayName("ROCHE-JONES Mark")).toBe("Mark Roche-Jones");
     expect(displayName("Wout")).toBe("Wout"); // no clear split: left readable
+    expect(displayName("VINGEGAARD HANSEN Jonas")).toBe("Jonas Vingegaard"); // called by one surname
+    expect(surnameOf("VINGEGAARD HANSEN Jonas")).toBe("Vingegaard");
   });
 });
 
@@ -89,6 +91,9 @@ describe("the 5x5", () => {
     expect(picked?.label).toBe("Final Classification: General Classification");
     expect(finalClassification([cls("General Classification", 1)])?.label).toBe("General Classification"); // a one-day race
     expect(finalClassification([cls("Stage 1: Stage Classification", 1), cls("Stage 2: Stage Classification", 2)])).toBeUndefined();
+    const relay = cls("Team Time Trial Mixed Relay: General Classification", 4);
+    relay.rows.push(row(2, "RIDER second"));
+    expect(finalClassification([relay, cls("Men Elite Road Race: General Classification", 5)])?.label).toBe("Men Elite Road Race: General Classification"); // a championship, however long the other list
   });
 });
 

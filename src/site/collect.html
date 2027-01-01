@@ -9,10 +9,11 @@
 </head>
 <body>
 <main>
-<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span></a></header>
+<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span></a><form class="find" id="find" action="index.html" role="search"><input name="q" type="search" placeholder="Race, team or rider" aria-label="Search races, teams and riders"></form></header>
 <h1>Collect race results</h1>
-<p class="mut" style="margin:0 0 8px">Capture results from DataRide, join races that changed their name, set race names and find race links. To read the collected data, open <a href="races.html">Races</a>.</p>
-<nav><a href="index.html">Intro</a><a href="threads.html">Threads</a><a href="teams.html">Teams and points</a><a href="races.html">Races</a><a class="active" href="collect.html">Collect</a><a href="data.html">Data</a></nav>
+<p class="mut" style="margin:0 0 8px">Capture results from DataRide, join races that changed their name, set race names and find race links. To read the collected data, open <a href="index.html#races">Races</a> and choose <b>Show the data in this browser</b> on the front page.</p>
+<nav class="top"><a href="index.html#races">Races</a><a href="index.html#teams">Teams</a><a href="index.html#riders">Riders</a><a class="active" href="about.html">Tools</a></nav>
+<nav class="sub"><a href="about.html">About</a><a href="threads.html">Threads</a><a href="teams.html">Points comparison</a><a class="active" href="collect.html">Collect</a><a href="data.html">Data</a></nav>
 <div id="appstatus" class="warn"></div>
 <fieldset>
   <legend class="mut">Capture the results of each race from DataRide, the results site of the UCI. Only the rows that score UCI points are kept.</legend>
