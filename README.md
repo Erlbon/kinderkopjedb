@@ -13,10 +13,10 @@ To use it without the internet, see [Run it on your own computer](docs/your-data
 
 | Page | What you do there |
 |---|---|
-| **Intro** | Read what the project is for, and which sources it uses. |
+| **Races, Teams, Riders** | The front of the site. Search any race, team or rider. A race has the first three of every year, the 5x5 table and the ages; a team and a rider have their seasons and results. |
+| **Tools > About** | Read what the project is for, and which sources it uses. |
 | **Threads** | Make the titles and texts of race threads for a whole season. |
-| **Teams and points** | Compare the UCI points of teams: between seasons, against last year, and for each month. |
-| **Races** | Look up a race: its names, its links, the last top fives (the 5x5 table) and the ages of the riders. |
+| **Points comparison** | Compare the UCI points of teams: between seasons, against last year, and for each month. |
 | **Collect** | Collect race results from DataRide, the results site of the UCI. Join races that changed their name. |
 | **Data** | Save, open or delete your database. Search it with SQL. Download the public beta database. |
 
@@ -40,7 +40,7 @@ There is also an app for Reddit that [finds old race threads](apps/devvit/README
 >
 > - **Open database (.sqlite)** on the Data page replaces **all** the data in the browser with the file.
 > - **Delete all data** on the Data page deletes everything.
-> - **Clear rankings and results** on the Teams and points page deletes all rankings, team levels, race results and the queue.
+> - **Clear rankings and results** on the Points comparison page deletes all rankings, team levels, race results and the queue.
 > - **Open .ics file** on the Threads page replaces your season. **Reset to examples** replaces your season and your race registry.
 >   These two do not ask first.
 
@@ -62,7 +62,7 @@ To make your first race threads:
 | Page | What it tells you |
 |---|---|
 | [Race threads](docs/race-threads.md) | Calendars, old threads, Wikipedia, stage tables, table layout, and the season text |
-| [Teams and points](docs/team-points.md) | How to capture the UCI team rankings, and how to read the tables |
+| [Points comparison](docs/team-points.md) | How to capture the UCI team rankings, and how to read the tables |
 | [Race results](docs/race-results.md) | How to capture results, join races, and add names and links |
 | [Your data](docs/your-data.md) | Save, open and delete the database, SQL, the public beta database, use without the internet |
 | [The thread finder on Reddit](apps/devvit/README.md) | The Reddit app that finds old race threads |

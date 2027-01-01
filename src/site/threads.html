@@ -9,9 +9,10 @@
 </head>
 <body>
 <main>
-<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span></a></header>
+<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span></a><form class="find" id="find" action="index.html" role="search"><input name="q" type="search" placeholder="Race, team or rider" aria-label="Search races, teams and riders"></form></header>
 <h1>Threads</h1>
-<nav><a href="index.html">Intro</a><a class="active" href="threads.html">Threads</a><a href="teams.html">Teams and points</a><a href="races.html">Races</a><a href="collect.html">Collect</a><a href="data.html">Data</a></nav>
+<nav class="top"><a href="index.html#races">Races</a><a href="index.html#teams">Teams</a><a href="index.html#riders">Riders</a><a class="active" href="about.html">Tools</a></nav>
+<nav class="sub"><a href="about.html">About</a><a class="active" href="threads.html">Threads</a><a href="teams.html">Points comparison</a><a href="collect.html">Collect</a><a href="data.html">Data</a></nav>
 <p class="mut">Describe the season as text (in the YAML format) and get threads that are ready for Reddit. Everything runs in your browser and is kept in a SQLite database there; nothing is uploaded. <span>__VERSION__</span></p>
 <div id="appstatus" class="warn"></div>
 

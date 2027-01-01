@@ -3,113 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KinderkopjeDB - /r/Peloton's Data Collection Project</title>
+<title>KinderkopjeDB</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="app.css?v=__BUILD__">
 </head>
 <body>
 <main>
-<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><h1>KinderkopjeDB - /r/Peloton's Data Collection Project</h1></a></header>
-<nav><a class="active" href="index.html">Intro</a><a href="threads.html">Threads</a><a href="teams.html">Teams and points</a><a href="races.html">Races</a><a href="collect.html">Collect</a><a href="data.html">Data</a></nav>
-
-<h2>Statement of intent</h2>
-<p>This project is an AI-assisted hub for collecting information from r/peloton, UCI.org and other sources (<a href="#sources">see Sources below</a>) to help create future content for r/peloton. It is built for the r/peloton moderators and is open to anyone.</p>
-
-<p>What it is for:</p>
-<div class="cards">
-  <div class="card2">
-    <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="11" y="6" width="34" height="44" rx="4"/><rect x="17" y="14" width="18" height="4" rx="2" fill="var(--acc)"/><rect x="17" y="24" width="22" height="3" rx="1.5" fill="var(--line)"/><rect x="17" y="31" width="20" height="3" rx="1.5" fill="var(--line)"/><rect x="17" y="38" width="15" height="3" rx="1.5" fill="var(--line)"/></svg>
-    <h3>Race thread generation</h3>
-    <div><span class="tag ok">Working</span></div>
-    <p>Threads for one-day races, stages, rest days and whole races. The tool makes them from the season and race data. You copy them to Reddit's scheduled posts.</p>
-  </div>
-  <div class="card2">
-    <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="30" width="8" height="16" rx="2" fill="#ffd23f"/><rect x="21" y="20" width="8" height="26" rx="2" fill="#1fa34a"/><rect x="33" y="10" width="8" height="36" rx="2" fill="var(--acc)"/><rect x="45" y="24" width="4" height="22" rx="2" fill="var(--mut)"/><path d="M6 48h46" stroke="var(--line)" stroke-width="1.5"/></svg>
-    <h3>Race statistics</h3>
-    <div><span class="tag plan">Planned</span></div>
-    <p>The 5x5 table (the top five of each of the last five editions of a race) is on the <a href="races.html">Races</a> page. Planned: the riders who are most likely to win.</p>
-  </div>
-  <div class="card2">
-    <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><polyline points="7,40 17,30 27,33 37,20 49,12" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7,44 17,40 27,38 37,32 49,28" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M6 49h46" stroke="var(--line)" stroke-width="1.5"/></svg>
-    <h3>Team statistics</h3>
-    <div><span class="tag ok">Working</span></div>
-    <p>This year against last year, and the points per month. Planned: the points per race.</p>
-  </div>
-  <div class="card2">
-    <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><ellipse class="f" cx="28" cy="14" rx="18" ry="6"/><path class="f" d="M10 14v26c0 3.3 8 6 18 6s18-2.7 18-6V14"/><path d="M10 27c0 3.3 8 6 18 6s18-2.7 18-6" fill="none" stroke="var(--acc)" stroke-width="1.5"/></svg>
-    <h3>Open database</h3>
-    <div><span class="tag ok">Beta</span></div>
-    <p>The results collected so far in one SQLite file that anyone can download, with races, names, links and countries. The goal is about five years. <a href="data.html">Download it on the Data page.</a></p>
-  </div>
-</div>
-
-<p>We are also building a small open database of cycling results, about five years back. It is one SQLite file that anyone can download. Other cycling statistics sites exist, but the code here is open source (MIT). The data are published results, with credits to their sources.</p>
-
-<h2>How it fits together</h2>
-<svg class="flow" viewBox="0 0 680 190" role="img" aria-labelledby="flowt flowd">
-<title id="flowt">How the data flows</title>
-<desc id="flowd">Results from UCI, old r/peloton threads and Wikipedia are collected into one open SQLite database, which feeds race threads, race statistics and team statistics.</desc>
-<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9"/></marker></defs>
-<rect x="6" y="14" width="170" height="38" rx="8"/><text x="91" y="38" text-anchor="middle">UCI results and rankings</text>
-<rect x="6" y="76" width="170" height="38" rx="8"/><text x="91" y="100" text-anchor="middle">Old r/peloton threads</text>
-<rect x="6" y="138" width="170" height="38" rx="8"/><text x="91" y="162" text-anchor="middle">Wikipedia, calendars</text>
-<path class="ln" d="M178 33L252 85" marker-end="url(#arr)"/>
-<path class="ln" d="M178 95L252 95" marker-end="url(#arr)"/>
-<path class="ln" d="M178 157L252 105" marker-end="url(#arr)"/>
-<ellipse class="db" cx="302" cy="62" rx="44" ry="13"/>
-<path class="db" d="M258 62v64c0 7 19.7 13 44 13s44-6 44-13V62"/>
-<path class="ln" d="M258 94c0 7 19.7 13 44 13s44-6 44-13"/>
-<text class="sub" x="302" y="168" text-anchor="middle">open SQLite file</text>
-<path class="ln" d="M348 85L430 33" marker-end="url(#arr)"/>
-<path class="ln" d="M348 95L430 95" marker-end="url(#arr)"/>
-<path class="ln" d="M348 105L430 157" marker-end="url(#arr)"/>
-<rect x="432" y="14" width="170" height="38" rx="8"/><text x="517" y="38" text-anchor="middle">Race threads</text>
-<rect x="432" y="76" width="170" height="38" rx="8"/><text x="517" y="100" text-anchor="middle">Race statistics</text>
-<rect x="432" y="138" width="170" height="38" rx="8"/><text x="517" y="162" text-anchor="middle">Team statistics</text>
-</svg>
-
-<h2>How to start</h2>
-<p class="warn"><b>&#9888;&#65038; Warning:</b> Your data is only in this browser. If you clear the data of this site, it is gone. Save a copy often: open the <a href="data.html">Data</a> page and press <b>Save database (.sqlite)</b>.</p>
-<ul>
-  <li><b>To make race threads:</b> open <a href="threads.html">Threads</a>. Open a calendar or paste old threads, edit the season, and press <b>Generate threads</b>.</li>
-  <li><b>To collect rankings and results:</b> open <a href="teams.html">Teams and points</a> or <a href="collect.html">Collect</a>. Drag the bookmark to your bookmarks bar. Then press it on the UCI DataRide pages that you open.</li>
-  <li><b>To look up a race:</b> open <a href="races.html">Races</a>. It shows the names, the links, the 5x5 table and the ages of the riders, ready to copy.</li>
-  <li><b>To save or search the data:</b> open <a href="data.html">Data</a>. You can also download or search the public beta database there.</li>
-</ul>
-<p>The <a href="https://github.com/Erlbon/kinderkopjedb#guides" target="_blank" rel="noopener">guides on GitHub</a> explain each page step by step.</p>
-
-<h2>How we collect data</h2>
-<ul>
-  <li><b>By a person, in a browser.</b> A person opens the DataRide page and presses a bookmark. The bookmark for rankings only reads what is on the screen. The bookmark for race results also goes through the pages of one list or one race, one page at a time, with a pause. It never goes to another race by itself.</li>
-  <li><b>We deliberately do not scrape FirstCycling.</b> Its terms do not allow automated access, and we respect that. It is in the list of sources for people to read. If you want data from it in the database, ask FirstCycling first; we will not work around a refusal or disguise the tool as a browser.</li>
-  <li><b>Wikipedia and Wikidata</b> are read through their public APIs: one request at a time, with pauses.</li>
-  <li><b>Open and credited.</b> All collected data is in a database that you can save and read. It names its sources.</li>
-</ul>
-
-<h2 id="sources">Sources</h2>
-<fieldset>
-  <legend class="mut">The links that we find useful. A person opens these sites in a browser. This site itself reads only Wikipedia and Wikidata, through their public APIs.</legend>
-  <ul>
-    <li><a href="https://www.reddit.com/r/peloton/" target="_blank" rel="noopener">r/peloton</a>: where the threads are posted, and the old threads the tool learns from.</li>
-    <li><a href="https://www.uci.org/" target="_blank" rel="noopener">UCI.org</a>: competition hubs, calendars and race pages.</li>
-    <li><a href="https://dataride.uci.ch/iframe/Results/10/" target="_blank" rel="noopener">UCI DataRide, road results</a>: the competition list, with the class, dates and results of each race. The bookmark on the Collect page reads these pages.</li>
-    <li><a href="https://dataride.uci.ch/iframe/Rankings/10/" target="_blank" rel="noopener">UCI DataRide, rankings</a>: the UCI World Ranking, including the team ranking.</li>
-    <li><a href="https://inrng.com/calendar/" target="_blank" rel="noopener">INRNG calendar</a>: the race calendar. It is also an iCal file (.ics) that the Threads page can open.</li>
-    <li><a href="https://inrng.com/2024/01/uci-points-rankings-2024/" target="_blank" rel="noopener">INRNG: the UCI points system since 2024</a>: how points are awarded.</li>
-    <li><a href="https://firstcycling.com/" target="_blank" rel="noopener">FirstCycling</a>: start lists and results. People read it in a browser; the tool does not read it.</li>
-    <li><a href="https://en.wikipedia.org/wiki/UCI_WorldTeam" target="_blank" rel="noopener">Wikipedia, UCI WorldTeam</a>: which teams are WorldTeams and ProTeams each season, and the stage tables of the Grand Tours.</li>
-    <li><a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>: the websites, Wikipedia pages and social media of races, and team levels that Wikipedia does not list.</li>
-  </ul>
-</fieldset>
-
-<h2>About</h2>
-<ul>
-  <li><b>Code:</b> <a href="https://github.com/Erlbon/kinderkopjedb" target="_blank" rel="noopener">github.com/Erlbon/kinderkopjedb</a>, MIT licence. To report a problem or ask for something to be removed, <a href="https://github.com/Erlbon/kinderkopjedb/issues" target="_blank" rel="noopener">open an issue</a>.</li>
-  <li><b>Data credits:</b> rankings and results are published by the Union Cycliste Internationale (uci.org, dataride.uci.ch). Team levels and stage tables come from Wikipedia (CC BY-SA 4.0). Race information and old threads are from r/peloton, by their authors.</li>
-  <li><b>Not affiliated</b> with UCI or Reddit.</li>
-  <li><b>Privacy:</b> everything runs in your browser and is kept in a SQLite database there; nothing is uploaded. When you use a Wikipedia or Wikidata button, your browser asks those sites about the race, page or season.</li>
-</ul>
-<p class="mut"><span>__VERSION__</span></p>
+<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span></a><form class="find" id="find" action="index.html" role="search"><input name="q" type="search" placeholder="Race, team or rider" aria-label="Search races, teams and riders"></form></header>
+<nav class="top"><a href="index.html#races">Races</a><a href="index.html#teams">Teams</a><a href="index.html#riders">Riders</a><a href="about.html">Tools</a></nav>
+<div id="appstatus" class="warn"></div>
+<div id="view"><div class="wait" role="status"><span class="wheel"></span>Loading the results <b id="waited">0 s</b></div></div>
+<p class="mut"><button id="source" type="button" hidden></button> <span>__VERSION__</span></p>
 </main>
+<script src="app.js?v=__BUILD__"></script>
+<script>RT.start("browse")</script>
 </body>
 </html>

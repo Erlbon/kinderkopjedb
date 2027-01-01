@@ -20,10 +20,9 @@ describe("the site icon", () => {
 });
 
 describe("the site headline", () => {
-  const brand = (inner: string) => '<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt="">' + inner + "</a></header>";
-  it("is the project name with the logo, as the title of the home page and a link back on every other page", () => {
-    expect(read("src/site/index.html")).toContain(brand("<h1>KinderkopjeDB - /r/Peloton's Data Collection Project</h1>"));
-    for (const f of ["threads", "teams", "collect", "data"]) expect(read("src/site/" + f + ".html"), f).toContain(brand(`<span class="name">KinderkopjeDB - /r/Peloton's Data Collection Project</span>`));
+  const brand = '<header class="brand"><a href="index.html"><img src="favicon.svg" width="36" height="36" alt=""><span class="name">KinderkopjeDB - /r/Peloton\'s Data Collection Project</span></a><form class="find" id="find" action="index.html" role="search">';
+  it("is the project name with the logo, linking home, with a search box, on every page", () => {
+    for (const f of ["index", "about", "threads", "teams", "collect", "data"]) expect(read("src/site/" + f + ".html"), f).toContain(brand);
   });
 });
 
@@ -37,17 +36,16 @@ describe("the colours", () => {
   });
 });
 
-describe("the intro page", () => {
-  const nav = (active: string) =>
-    "<nav>" + [["index", "Intro"], ["threads", "Threads"]].map(([f, t]) => '<a ' + (f === active ? 'class="active" ' : "") + 'href="' + f + '.html">' + t + "</a>").join("") + "<a";
-  it("is the front page and the first tab on every page", () => {
-    for (const f of ["index", "threads", "teams", "collect", "data"]) {
-      const html = read("src/site/" + f + ".html");
-      expect(html, f).toContain(nav(f));
+describe("the about page", () => {
+  it("is where Tools leads, and every page has the races, teams and riders first", () => {
+    for (const f of ["index", "about", "threads", "teams", "collect", "data"]) {
+      const links = Array.from((parseHTML(read("src/site/" + f + ".html")).document as unknown as Document).querySelectorAll("nav.top a"));
+      expect(links.map((a) => a.getAttribute("href")), f).toEqual(["index.html#races", "index.html#teams", "index.html#riders", "about.html"]);
     }
+    for (const f of ["about", "threads", "teams", "collect", "data"]) expect(read("src/site/" + f + ".html"), f).toContain('<a class="active" href="' + f + '.html">');
   });
   it("states the intent, lists the three tasks with their status, and describes the open database", () => {
-    const html = read("src/site/index.html");
+    const html = read("src/site/about.html");
     expect(html).toContain("AI-assisted hub for collecting information from r/peloton, UCI.org and other sources");
     expect(html).toContain("a small open database of cycling results, about five years back");
     expect(html).toContain("the code here is open source (MIT)");
@@ -55,26 +53,26 @@ describe("the intro page", () => {
     const doc = parseHTML(html).document as unknown as Document;
     const status = (title: string) => Array.from(doc.querySelectorAll(".card2")).find((c) => c.querySelector("h3")?.textContent === title)?.querySelector(".tag")?.textContent;
     expect(status("Race thread generation")).toBe("Working");
-    expect(status("Race statistics")).toBe("Planned");
+    expect(status("Race statistics")).toBe("Working");
     expect(status("Team statistics")).toBe("Working");
     expect(status("Open database")).toBe("Beta");
     // the old typos stay out
     for (const typo of ["raison d'etre", "pointshaul", "sql lite", "f.e.", "reddit/r/peloton"]) expect(html, typo).not.toContain(typo);
   });
   it("names the code, the licence, the data credits, and that it is not affiliated with UCI or Reddit", () => {
-    const html = read("src/site/index.html");
+    const html = read("src/site/about.html");
     expect(html).toContain("https://github.com/Erlbon/kinderkopjedb");
     expect(html).toContain("https://github.com/Erlbon/kinderkopjedb/issues");
     for (const text of ["MIT licence", "CC BY-SA 4.0", "Not affiliated", "nothing is uploaded"]) expect(html, text).toContain(text);
   });
   it("says plainly that FirstCycling is deliberately not scraped, and does not mention ProCyclingStats", () => {
-    const html = read("src/site/index.html");
+    const html = read("src/site/about.html");
     expect(html).toContain("We deliberately do not scrape FirstCycling");
     expect(html).toContain("we will not work around a refusal");
     expect(html.toLowerCase()).not.toContain("procyclingstats");
   });
   it("has the data flow picture with a text alternative, and no banner picture above the text", () => {
-    const doc = parseHTML(read("src/site/index.html")).document as unknown as Document;
+    const doc = parseHTML(read("src/site/about.html")).document as unknown as Document;
     expect(doc.querySelector("svg.hero")).toBeNull();
     const svg = doc.querySelector("svg.flow")!;
     expect(svg.getAttribute("role")).toBe("img");
@@ -82,7 +80,7 @@ describe("the intro page", () => {
     expect(svg.querySelector("desc")!.textContent).toContain("SQLite database");
   });
   it("lists its sources in a box with named links", () => {
-    const html = read("src/site/index.html");
+    const html = read("src/site/about.html");
     const doc = parseHTML(html).document as unknown as Document;
     const links = Array.from(doc.querySelectorAll("#sources + fieldset a"));
     expect(links.length).toBeGreaterThanOrEqual(8);

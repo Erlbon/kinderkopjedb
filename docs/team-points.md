@@ -1,11 +1,11 @@
-# Teams and points
+# Points comparison
 
-The **Teams and points** page compares teams by their points in the UCI World Ranking. You collect the rankings with a bookmark from
+The **Points comparison** page (under **Tools**) compares teams by their points in the UCI World Ranking. You collect the rankings with a bookmark from
 DataRide, the results site of the UCI. The other pages are in the [README](../README.md#guides).
 
 ## Capture a ranking
 
-1. Open the **Teams and points** page.
+1. Press **Tools**, then **Points comparison**.
 2. Drag the link **Capture UCI table** to the bookmarks bar of your browser. You do this only once.
 3. Open the [DataRide rankings page](https://dataride.uci.ch/iframe/Rankings/10/).
 4. Under Category, choose **Men Elite** or **Women Elite**. The page leaves out all other categories.
@@ -15,7 +15,7 @@ DataRide, the results site of the UCI. The other pages are in the [README](../RE
 8. If you want more than 40 teams, open the next page of the table and press the bookmark again.
 9. Do steps 6 to 8 again for each date that you want.
 10. In the box of the bookmark, press **Download collection**. The file is `dataride-capture.json`.
-11. On the Teams and points page, press **Open captured file(s)** and choose the file.
+11. On the Points comparison page, press **Open captured file(s)** and choose the file.
 
 You can open the same file again. A ranking with the same date and category replaces the earlier one.
 

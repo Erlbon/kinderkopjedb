@@ -1,6 +1,6 @@
 # Race results
 
-The **Collect** page collects the race results that score UCI points. The **Races** page shows them. The other pages are in the
+The **Collect** page collects the race results that score UCI points. The race, team and rider pages show them. The other pages are in the
 [README](../README.md#guides).
 
 The results come from DataRide, the results site of the UCI. You open its pages yourself and press a bookmark. The UCI has not agreed to
@@ -126,8 +126,10 @@ from the race registry: change it on the Threads page.
 
 ## Look at a race
 
-The **Races** page changes nothing. Choose a category, class or continent, or type a name. Then open a race. It shows:
+The race pages change nothing. Press **Races**, choose a category, class or continent, or type a name. Then open a race. They show the
+published data; to see what is in your browser, press **Show the data in this browser** on the front page. A race page shows:
 
+- the first three of every year, and every scoring place of the year you choose
 - the names and the links
 - the 5x5 table: the top five of each of the last five editions
 - the average age of the riders who scored points

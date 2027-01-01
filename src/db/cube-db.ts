@@ -1,9 +1,9 @@
 import type { Database } from "sql.js";
 import type { Category } from "../core/dataride";
-import type { Cube, QueueRace, RaceResult, ResultClassification, TeamSnapshot } from "../core/cube";
+import type { Cube, QueueRace, RaceRecord, RaceResult, ResultClassification, TeamSnapshot } from "../core/cube";
 import { buildRaces, fillRaceDates } from "../core/cube";
 import { COUNTRIES } from "../core/countries";
-import { LINK_LABELS, linksFromRegistry, parseLinkStore } from "../core/links";
+import { LINK_LABELS, linksFromRegistry, parseLinkStore, type RaceLink } from "../core/links";
 import { migrate, schemaVersion } from "./schema";
 
 /** Open a database from file bytes (or an empty one) and bring it to the current schema. */
@@ -150,6 +150,36 @@ export function writeRaces(db: Database, cube: Cube): void {
     db.exec("ROLLBACK");
     throw e;
   }
+}
+
+/**
+ * The results with their races as stored, joins and names included, for reading. A public file has no queue, so the
+ * queue of the returned cube is made from the races (it tells men's and women's results apart). Do not save this cube.
+ */
+export function loadResults(db: Database): { cube: Cube; races: RaceRecord[] } {
+  const cube = loadCube(db);
+  const links = all(db, "SELECT race_id, kind, label, url, source FROM race_link");
+  const editions = all(db, "SELECT r.race_id, r.key, r.name AS race, r.slug, r.category, q.uci_id, q.year, q.name, q.class, q.country FROM race r JOIN race_result q ON q.race_id = r.race_id ORDER BY q.year, q.start, q.uci_id");
+  const races = new Map<number, RaceRecord>();
+  for (const e of editions) {
+    const id = e.race_id as number;
+    let race = races.get(id);
+    if (!race) {
+      const mine = links.filter((l) => l.race_id === id).map((l) => ({ kind: l.kind, url: l.url, source: l.source, ...(l.label !== null ? { label: l.label } : {}) }) as RaceLink);
+      races.set(id, (race = { key: e.key as string, name: e.race as string, slug: e.slug as string, category: e.category as Category, names: [], years: [], uciIds: [], links: mine }));
+    }
+    const year = e.year as number;
+    race.uciIds.push(e.uci_id as number);
+    if (!race.years.includes(year)) race.years.push(year);
+    const name = race.names.find((n) => n.name === e.name);
+    if (!name) race.names.push({ name: e.name as string, years: [year] });
+    else if (!name.years.includes(year)) name.years.push(year);
+    // the editions come oldest first, so the newest class and country stay
+    if (e.class !== null) race.class = e.class as string;
+    if (e.country !== null) race.country = e.country as string;
+  }
+  cube.queue = [...races.values()].flatMap((r) => r.uciIds.map((uciId) => ({ uciId, category: r.category, year: 0, name: r.name, start: "", end: "", country: "", hub: "" })));
+  return { cube, races: [...races.values()] };
 }
 
 /** Read the cube tables back into the in-memory cube the pages work with. */
